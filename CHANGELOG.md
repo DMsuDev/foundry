@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-05
+
+### 🚀 Features
+
+- Add Emscripten support ([38fc997](https://github.com/DMsuDev/foundry/commit/38fc997570bad3dcad81dce9af72a05e4f475fdf))
+
+  - Enable GCC/Clang visibility attributes and guard against shared builds on Emscripten
+  - Support MEMFS temp_directory and return not_supported for executable_path on WebAssembly
+  - Add Emscripten build/test job to CI and document usage in README
+
 ## [0.6.0] - 2026-10-09
 
 ### 💥 Breaking Changes
