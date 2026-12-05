@@ -14,6 +14,12 @@ The format is based on [Conventional Commits](https://www.conventionalcommits.or
   - Support MEMFS temp_directory and return not_supported for executable_path on WebAssembly
   - Add Emscripten build/test job to CI and document usage in README
 
+### 🐛 Bug Fixes
+
+- Enable pthreads and exceptions for Emscripten test target ([dad7686](https://github.com/DMsuDev/foundry/commit/dad7686832dedc4c6de3fe4d60d66189af104f20))
+
+  - Add -pthread and -fexceptions flags to foundry_tests when building with Emscripten
+
 ## [0.6.0] - 2026-10-09
 
 ### 💥 Breaking Changes
