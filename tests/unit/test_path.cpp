@@ -57,7 +57,7 @@ TEST(WorkingDirectoryTest, ErrorCodeOverloadSucceeds)
 TEST(ExecutablePathTest, ReturnsNonEmptyPath)
 {
 #if defined(__EMSCRIPTEN__)
-    EXPECT_THROW(foundry::platform::executable_path(), std::system_error);
+    EXPECT_THROW((void)foundry::platform::executable_path(), std::system_error);
 #else
     const auto path = foundry::platform::executable_path();
 
@@ -113,7 +113,7 @@ TEST(ExecutablePathTest, ErrorCodeOverloadSucceeds)
 TEST(ExecutableDirectoryTest, MatchesExecutableParent)
 {
 #if defined(__EMSCRIPTEN__)
-    EXPECT_THROW(foundry::platform::executable_directory(), std::system_error);
+    EXPECT_THROW((void)foundry::platform::executable_directory(), std::system_error);
 #else
     const auto directory = foundry::platform::executable_directory();
     const auto executable = foundry::platform::executable_path();

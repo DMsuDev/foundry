@@ -8,6 +8,14 @@
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
+#  Emscripten Test Runtime Flags
+# ------------------------------------------------------------------------------
+if(EMSCRIPTEN)
+  add_compile_options(-pthread -fexceptions)
+  add_link_options(-pthread -fexceptions)
+endif()
+
+# ------------------------------------------------------------------------------
 #  Dependency: GoogleTest
 # ------------------------------------------------------------------------------
 if(NOT TARGET GTest::gtest)
@@ -73,10 +81,7 @@ foundry_configure_warnings(foundry_tests)
 foundry_enable_coverage(foundry_tests)
 
 if(EMSCRIPTEN)
-  target_compile_options(foundry_tests PRIVATE "-pthread" "-fexceptions")
   target_link_options(foundry_tests PRIVATE
-    "-pthread"
-    "-fexceptions"
     "-sPTHREAD_POOL_SIZE=4"
     "-sEXIT_RUNTIME=1"
   )
