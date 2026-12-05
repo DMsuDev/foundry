@@ -20,6 +20,11 @@ The format is based on [Conventional Commits](https://www.conventionalcommits.or
 
   - Add -pthread and -fexceptions flags to foundry_tests when building with Emscripten
 
+- Propagate Emscripten flags to dependencies and silence nodiscard warnings ([217ca7b](https://github.com/DMsuDev/foundry/commit/217ca7ba3c141d00fd5b396d602e3fd3ed8a33cd))
+
+  - Apply -pthread and -fexceptions globally in tests so GoogleTest links cleanly with shared memory
+  - Cast nodiscard return values to void inside EXPECT_THROW assertions in test_path.cpp
+
 ## [0.6.0] - 2026-10-09
 
 ### 💥 Breaking Changes
