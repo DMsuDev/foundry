@@ -7,16 +7,20 @@ on:
       - "cmake/**"
       - "examples/**"
       - "include/**"
+      - "src/**"
       - "tests/**"
       - "CMakeLists.txt"
+      - ".github/workflows/ci.yml"
   pull_request:
     branches: [main]
     paths:
       - "cmake/**"
       - "examples/**"
       - "include/**"
+      - "src/**"
       - "tests/**"
       - "CMakeLists.txt"
+      - ".github/workflows/ci.yml"
   workflow_dispatch:
 
 permissions:
@@ -37,7 +41,7 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
 
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Configure (Linux & macOS)
         if: matrix.os != 'windows-latest'
@@ -67,3 +71,30 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --build-config Debug --output-on-failure --parallel
+
+  emscripten:
+    name: "Emscripten"
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: emscripten-core/setup-emsdk@4528d102f7230f0e7b276855c01ea1159be0e984 # v16
+        with:
+          version: latest
+
+      - name: Configure
+        run: |
+          emcmake cmake -B build \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DFOUNDRY_BUILD_TESTS=ON \
+            -DFOUNDRY_BUILD_EXAMPLES=ON \
+            -DFOUNDRY_BUILD_WARNINGS=ON \
+            -DCMAKE_CROSSCOMPILING_EMULATOR=node
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --parallel

@@ -30,11 +30,17 @@ FOUNDRY_EXPORT std::filesystem::path working_directory(std::error_code& ec) noex
 
 /// @brief Returns the absolute path to the running executable.
 ///
+/// Emscripten does not expose the loaded WebAssembly module as a path in its
+/// virtual filesystem. On that platform this function throws std::system_error
+/// with std::errc::not_supported.
+///
 /// @throws std::system_error if the executable path cannot be retrieved.
 [[nodiscard]]
 FOUNDRY_EXPORT std::filesystem::path executable_path();
 
 /// @brief Returns the absolute path to the running executable.
+///
+/// On Emscripten, sets std::errc::not_supported and returns an empty path.
 ///
 /// @param ec Receives the error code if the operation fails.
 /// @return The executable path, or an empty path on failure.
@@ -43,11 +49,15 @@ FOUNDRY_EXPORT std::filesystem::path executable_path(std::error_code& ec) noexce
 
 /// @brief Returns the directory containing the running executable.
 ///
+/// On Emscripten, this operation is not supported; see executable_path().
+///
 /// @throws std::system_error if the executable path cannot be retrieved.
 [[nodiscard]]
 FOUNDRY_EXPORT std::filesystem::path executable_directory();
 
 /// @brief Returns the directory containing the running executable.
+///
+/// On Emscripten, sets std::errc::not_supported and returns an empty path.
 ///
 /// @param ec Receives the error code if the operation fails.
 /// @return The executable directory, or an empty path on failure.

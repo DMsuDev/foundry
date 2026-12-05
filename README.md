@@ -4,13 +4,11 @@
 [![Coverage](https://codecov.io/gh/DMsuDev/foundry/graph/badge.svg)](https://codecov.io/gh/DMsuDev/foundry)
 [![Version](https://img.shields.io/github/v/release/DMsuDev/foundry?style=flat&label=Version&color=purple)](https://github.com/DMsuDev/foundry/releases/latest)
 [![License MIT](https://img.shields.io/github/license/DMsuDev/foundry?style=flat&label=License&logo=open-source-initiative&logoColor=white)](https://github.com/DMsuDev/foundry/blob/main/LICENSE)
-![Platform Windows](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat&logo=windows&logoColor=white)
-![Platform Linux](https://img.shields.io/badge/Platform-Linux-2d2d2d?style=flat&logo=linux&logoColor=white)
-![Platform macOS](https://img.shields.io/badge/Platform-macOS-000000?style=flat&logo=apple&logoColor=white)
+![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20WebAssembly-654FF0?style=flat&logo=webassembly&logoColor=white)
 
 **Foundry** is a cross-platform C++ utility library that collects small, self-contained tools commonly needed across projects, so they don't have to be rewritten each time. It focuses on a handful of dependency-light building blocks with clear, minimal APIs.
 
-Built with **C++17** as its baseline standard, Foundry targets **Linux, macOS, and Windows**, and each utility can be adopted on its own without pulling in the rest of the library.
+Built with **C++17** as its baseline standard, Foundry targets **Linux, macOS, Windows, and WebAssembly (Emscripten)**, and each utility can be adopted on its own without pulling in the rest of the library.
 
 ## Features
 
@@ -47,6 +45,17 @@ target_link_libraries(my_app PRIVATE Foundry::Foundry)
 add_subdirectory(vendor/foundry)
 target_link_libraries(my_app PRIVATE Foundry::Foundry)
 ```
+
+### Emscripten
+
+Build Foundry as a static library using Emscripten's CMake wrapper:
+
+```sh
+emcmake cmake -S . -B build-emscripten -DBUILD_SHARED_LIBS=OFF
+cmake --build build-emscripten
+```
+
+> **Note:** On WebAssembly, `working_directory()` and `temp_directory()` (`/tmp`) operate on Emscripten's virtual filesystem (MEMFS), while `executable_path()` and `executable_directory()` return `std::errc::not_supported`.
 
 ## License
 

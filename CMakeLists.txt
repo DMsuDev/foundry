@@ -99,6 +99,12 @@ configure_file(
 # ------------------------------------------------------------------------------
 option(BUILD_SHARED_LIBS "Build shared libraries." OFF)
 
+if(EMSCRIPTEN AND BUILD_SHARED_LIBS)
+  message(FATAL_ERROR
+    "[Foundry] Emscripten builds use static libraries. "
+    "Set BUILD_SHARED_LIBS=OFF; native platforms remain unchanged.")
+endif()
+
 file(GLOB_RECURSE FOUNDRY_SOURCES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/*.cpp")
 
 add_library(Foundry ${FOUNDRY_SOURCES})

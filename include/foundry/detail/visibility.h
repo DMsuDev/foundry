@@ -31,13 +31,13 @@
             #define FOUNDRY_EXPORT __declspec(dllimport)
         #endif
 
-    // ---- GCC/Clang visible platforms (Linux, macOS, etc.) ----------------
-    #elif defined(__linux__) || (defined(__APPLE__) && defined(__MACH__))
+    // ---- GCC/Clang visible platforms (including Emscripten) ---------------
+    #elif defined(__GNUC__) || defined(__clang__)
         #define FOUNDRY_EXPORT __attribute__((visibility("default")))
 
     // ---- Unknown platform ------------------------------------------------
     #else
-        #error "[Foundry] Unsupported platform for shared library symbol visibility."
+        #error "[Foundry] Unsupported compiler for shared library symbol visibility."
     #endif
 #else
     // No import/export attributes are required for static libraries.

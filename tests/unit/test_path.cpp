@@ -56,26 +56,38 @@ TEST(WorkingDirectoryTest, ErrorCodeOverloadSucceeds)
 
 TEST(ExecutablePathTest, ReturnsNonEmptyPath)
 {
+#if defined(__EMSCRIPTEN__)
+    EXPECT_THROW(foundry::platform::executable_path(), std::system_error);
+#else
     const auto path = foundry::platform::executable_path();
 
     EXPECT_FALSE(path.empty());
+#endif
 }
 
 TEST(ExecutablePathTest, PathIsAbsolute)
 {
+#if defined(__EMSCRIPTEN__)
+    GTEST_SKIP() << "WebAssembly is loaded from a URL, not a virtual filesystem path.";
+#else
     const auto path = foundry::platform::executable_path();
 
     ASSERT_FALSE(path.empty());
     EXPECT_TRUE(path.is_absolute());
+#endif
 }
 
 TEST(ExecutablePathTest, FileExists)
 {
+#if defined(__EMSCRIPTEN__)
+    GTEST_SKIP() << "The WebAssembly module is not a virtual filesystem file.";
+#else
     const auto path = foundry::platform::executable_path();
 
     ASSERT_FALSE(path.empty());
     EXPECT_TRUE(std::filesystem::exists(path));
     EXPECT_TRUE(std::filesystem::is_regular_file(path));
+#endif
 }
 
 TEST(ExecutablePathTest, ErrorCodeOverloadSucceeds)
@@ -84,8 +96,13 @@ TEST(ExecutablePathTest, ErrorCodeOverloadSucceeds)
 
     const auto path = foundry::platform::executable_path(ec);
 
+#if defined(__EMSCRIPTEN__)
+    EXPECT_EQ(ec, std::make_error_code(std::errc::not_supported));
+    EXPECT_TRUE(path.empty());
+#else
     EXPECT_FALSE(ec);
     EXPECT_FALSE(path.empty());
+#endif
 }
 
 
@@ -95,6 +112,9 @@ TEST(ExecutablePathTest, ErrorCodeOverloadSucceeds)
 
 TEST(ExecutableDirectoryTest, MatchesExecutableParent)
 {
+#if defined(__EMSCRIPTEN__)
+    EXPECT_THROW(foundry::platform::executable_directory(), std::system_error);
+#else
     const auto directory = foundry::platform::executable_directory();
     const auto executable = foundry::platform::executable_path();
 
@@ -102,15 +122,20 @@ TEST(ExecutableDirectoryTest, MatchesExecutableParent)
     ASSERT_FALSE(executable.empty());
 
     EXPECT_EQ(directory, executable.parent_path());
+#endif
 }
 
 TEST(ExecutableDirectoryTest, DirectoryExists)
 {
+#if defined(__EMSCRIPTEN__)
+    GTEST_SKIP() << "An executable directory does not exist under browser MEMFS.";
+#else
     const auto directory = foundry::platform::executable_directory();
 
     ASSERT_FALSE(directory.empty());
     EXPECT_TRUE(std::filesystem::exists(directory));
     EXPECT_TRUE(std::filesystem::is_directory(directory));
+#endif
 }
 
 TEST(ExecutableDirectoryTest, ErrorCodeOverloadSucceeds)
@@ -119,8 +144,13 @@ TEST(ExecutableDirectoryTest, ErrorCodeOverloadSucceeds)
 
     const auto directory = foundry::platform::executable_directory(ec);
 
+#if defined(__EMSCRIPTEN__)
+    EXPECT_EQ(ec, std::make_error_code(std::errc::not_supported));
+    EXPECT_TRUE(directory.empty());
+#else
     EXPECT_FALSE(ec);
     EXPECT_FALSE(directory.empty());
+#endif
 }
 
 
