@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.7.2] - 2026-12-06
+
+### 🐛 Bug Fixes
+
+- Handle platform mismatch gracefully in package config ([40f1e76](https://github.com/DMsuDev/foundry/commit/40f1e763b9996a6ee0b9d3e4b1c37ccedb32f18e))
+
+  - Set `${CMAKE_FIND_PACKAGE_NAME}_FOUND` to `FALSE` instead of calling `message(FATAL_ERROR)` so optional `find_package()` calls work properly.
+  - Inline error message strings to prevent CMake from joining multi-line arguments with semicolons.
+
+- Enable `-fexceptions` on Emscripten and scope `-pthread` to tests ([c972947](https://github.com/DMsuDev/foundry/commit/c97294774fc28145ade327d8b9ea283fd82c7bbf))
+
+  - Expose `-fexceptions` as `PUBLIC` on `Foundry` for Emscripten builds instead of only enabling it in unit tests.
+  - Move `-pthread` flags to the root `CMakeLists.txt` under `FOUNDRY_BUILD_TESTS` for consistent test linkage.
+
 ## [0.7.1] - 2026-12-06
 
 ### 🚀 Features
