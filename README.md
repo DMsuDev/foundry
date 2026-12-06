@@ -31,7 +31,7 @@ include(FetchContent)
 FetchContent_Declare(
   foundry
   GIT_REPOSITORY https://github.com/DMsuDev/foundry.git
-  GIT_TAG        # pin to a release tag or commit hash
+  GIT_TAG        v0.7.1
   GIT_SHALLOW    TRUE
 )
 
