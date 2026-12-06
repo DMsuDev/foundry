@@ -8,15 +8,6 @@
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
-#  Emscripten Test Runtime Flags
-# ------------------------------------------------------------------------------
-if(EMSCRIPTEN)
-  # Threading support is required cause `test_run_once` use std::thread internally.
-  add_compile_options(-pthread -fexceptions)
-  add_link_options(-pthread -fexceptions)
-endif()
-
-# ------------------------------------------------------------------------------
 #  Dependency: GoogleTest
 # ------------------------------------------------------------------------------
 if(NOT TARGET GTest::gtest)

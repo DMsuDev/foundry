@@ -89,6 +89,16 @@ if (DEFINED CMAKE_TOOLCHAIN_FILE)
 endif()
 
 # ------------------------------------------------------------------------------
+#  Emscripten Test Runtime Flags
+# ------------------------------------------------------------------------------
+if(EMSCRIPTEN AND FOUNDRY_BUILD_TESTS)
+  # Tests use std::thread. Emscripten needs every object in the binary (Foundry,
+  # GoogleTest, tests) built with -pthread. Test builds only: consumers are unaffected.
+  add_compile_options(-pthread)
+  add_link_options(-pthread)
+endif()
+
+# ------------------------------------------------------------------------------
 #  Generated Configuration / Versioning Headers
 # ------------------------------------------------------------------------------
 configure_file(
@@ -117,6 +127,13 @@ target_include_directories(Foundry PUBLIC
 )
 
 target_compile_features(Foundry PUBLIC cxx_std_17)
+
+if(EMSCRIPTEN)
+  # Foundry throws and catches exceptions, but Emscripten disables them by default.
+  # PUBLIC so consumers inherit the flag.
+  target_compile_options(Foundry PUBLIC -fexceptions)
+  target_link_options(Foundry PUBLIC -fexceptions)
+endif()
 
 # --- Compiler & Warnings ---
 foundry_configure_compiler(Foundry)
