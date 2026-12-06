@@ -4,7 +4,7 @@
 # Description: Configures the Foundry package for downstream consumers.
 #
 #  Copyright (c) 2026 @DMsuDev. Licensed under the MIT License.
-#  Distributed under the MIT License (http://opensource.org/licenses/MIT)
+#  Distributed under the MIT License (https://opensource.org/license/MIT)
 # ==============================================================================
 
 @PACKAGE_INIT@
