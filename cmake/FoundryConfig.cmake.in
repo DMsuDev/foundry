@@ -13,18 +13,22 @@
 #  Platform Compatibility Guard
 # ------------------------------------------------------------------------------
 
-if(EMSCRIPTEN AND NOT @FOUNDRY_BUILT_FOR_EMSCRIPTEN@)
-  message(FATAL_ERROR
-    "[Foundry] This package was installed for a native target, "
-    "but the current build is for Emscripten. "
-    "Install a Foundry build compiled with emcmake.")
+# Report "not found" instead of aborting, so optional find_package() calls
+# (without REQUIRED) keep working when the package targets another platform.
+set(_foundry_is_emscripten @FOUNDRY_BUILT_FOR_EMSCRIPTEN@)
+
+if(_foundry_is_emscripten AND NOT EMSCRIPTEN)
+  set(${CMAKE_FIND_PACKAGE_NAME}_FOUND FALSE)
+  set(${CMAKE_FIND_PACKAGE_NAME}_NOT_FOUND_MESSAGE
+    "Foundry was installed for Emscripten, but the current build is native. Install a native Foundry build.")
+  return()
 endif()
 
-if(NOT EMSCRIPTEN AND @FOUNDRY_BUILT_FOR_EMSCRIPTEN@)
-  message(FATAL_ERROR
-    "[Foundry] This package was installed for Emscripten, "
-    "but the current build is native. "
-    "Install a Foundry build compiled with a native toolchain.")
+if(NOT _foundry_is_emscripten AND EMSCRIPTEN)
+  set(${CMAKE_FIND_PACKAGE_NAME}_FOUND FALSE)
+  set(${CMAKE_FIND_PACKAGE_NAME}_NOT_FOUND_MESSAGE
+    "Foundry was installed for a native target, but the current build is Emscripten. Install a Foundry build compiled with emcmake.")
+  return()
 endif()
 
 # ------------------------------------------------------------------------------
