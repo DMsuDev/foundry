@@ -57,6 +57,7 @@ jobs:
           lcov \
             --capture \
             --directory build \
+            --base-directory . \
             --output-file coverage.raw.info \
             --no-external \
             --ignore-errors inconsistent,mismatch,unused
