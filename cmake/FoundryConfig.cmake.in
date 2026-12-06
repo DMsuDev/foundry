@@ -10,6 +10,24 @@
 @PACKAGE_INIT@
 
 # ------------------------------------------------------------------------------
+#  Platform Compatibility Guard
+# ------------------------------------------------------------------------------
+
+if(EMSCRIPTEN AND NOT @FOUNDRY_BUILT_FOR_EMSCRIPTEN@)
+  message(FATAL_ERROR
+    "[Foundry] This package was installed for a native target, "
+    "but the current build is for Emscripten. "
+    "Install a Foundry build compiled with emcmake.")
+endif()
+
+if(NOT EMSCRIPTEN AND @FOUNDRY_BUILT_FOR_EMSCRIPTEN@)
+  message(FATAL_ERROR
+    "[Foundry] This package was installed for Emscripten, "
+    "but the current build is native. "
+    "Install a Foundry build compiled with a native toolchain.")
+endif()
+
+# ------------------------------------------------------------------------------
 #  Export Targets
 # ------------------------------------------------------------------------------
 
