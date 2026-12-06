@@ -4,6 +4,44 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [0.7.1] - 2026-12-06
+
+### 🚀 Features
+
+- Add local LLVM coverage scripts for PowerShell and Batch ([673d179](https://github.com/DMsuDev/foundry/commit/673d179d88d744c3746b9603c696797eacb33a2e))
+
+  - Auto-detect repo root via CMakeLists.txt
+  - Support Ninja + clang++ and Visual Studio ClangCL toolsets
+  - Add --configure and --no-open flags with clean error formatting
+  - Exclude external dependencies and test files from llvm-cov reports
+
+### 🛠️ Build System
+
+- Add Emscripten package compatibility guard and unify library naming ([232c81e](https://github.com/DMsuDev/foundry/commit/232c81e3bec94c153997d85fb428cddba2f71fe8))
+
+  - Reject native/Emscripten mismatches in FoundryConfig.cmake.in
+  - Apply consistent output name and debug postfix to both static and shared builds
+  - Skip coverage instrumentation with a warning under Emscripten
+  - Reorder option validation and remove redundant BUILD_SHARED_LIBS option
+
+### 🔧 Maintenance
+
+- Clean up platform headers in paths implementation ([dd78364](https://github.com/DMsuDev/foundry/commit/dd783640f9afadb44a2cb97d077bf5dc234df021))
+
+- Expand path unit tests for error paths and edge cases ([1a632a6](https://github.com/DMsuDev/foundry/commit/1a632a690d8e17f115587ef4693da4c627a2c991))
+
+  - Verify error_code overloads clear previous errors
+  - Add RAII guards for cwd, env vars, and Emscripten /tmp
+  - Test failure and exception paths for working_directory and temp_directory
+  - Use unique PID + counter suffixes to avoid parallel test collisions
+
+- Filter test/build files and handle lcov errors ([e27a8db](https://github.com/DMsuDev/foundry/commit/e27a8dbe14b4b268feb1f8b0f51d5938ce4eff46))
+
+  - Exclude tests/ and build/ artifacts from lcov capture
+  - Print coverage summary table in CI logs
+
+- Set base-directory in lcov capture to keep project headers ([4c047a8](https://github.com/DMsuDev/foundry/commit/4c047a894ca70f0c058878cf66b3aaa56b63ef2a))
+
 ## [0.7.0] - 2026-12-05
 
 ### 🚀 Features
