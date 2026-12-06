@@ -5,26 +5,29 @@
 
 #include "foundry/platform/paths.h"
 
+#include <cstddef>
 #include <system_error>
+#include <filesystem>
 #include <vector>
 
-#if defined(__EMSCRIPTEN__)
-    // Emscripten exposes MEMFS through the standard filesystem APIs.
-#elif defined(_WIN32)
+#if defined(_WIN32)
+    #ifndef WIN32_LEAN_AND_MEAN
+        #define WIN32_LEAN_AND_MEAN
+    #endif
     #include <windows.h>
 #elif defined(__linux__)
     #include <cerrno>
     #include <limits.h>
     #include <unistd.h>
 #elif defined(__APPLE__)
-    #include <limits.h>
+    #include <cstdint>
     #include <mach-o/dyld.h>
 #endif
 
 namespace foundry::platform {
 
 // ============================================================================
-// Working directory (100% portable C++17)
+// Working directory
 // ============================================================================
 
 std::filesystem::path working_directory(std::error_code& ec) noexcept
@@ -42,13 +45,14 @@ std::filesystem::path working_directory()
 }
 
 // ============================================================================
-// Executable path (OS-specific only where needed)
+// Executable path
 // ============================================================================
 
 std::filesystem::path executable_path(std::error_code& ec) noexcept
 {
 #if defined(__EMSCRIPTEN__)
-    // WebAssembly is loaded from a URL, not from an executable file in MEMFS.
+    // WASM modules are loaded from a URL, not from a file on MEMFS.
+    // There is no meaningful "executable path" to return.
     ec = std::make_error_code(std::errc::not_supported);
     return {};
 
@@ -56,7 +60,7 @@ std::filesystem::path executable_path(std::error_code& ec) noexcept
     std::vector<wchar_t> buffer(MAX_PATH);
     while (true)
     {
-        DWORD size = GetModuleFileNameW(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
+        const DWORD size = GetModuleFileNameW(nullptr, buffer.data(), static_cast<DWORD>(buffer.size()));
         if (size == 0)
         {
             ec = std::error_code(static_cast<int>(GetLastError()), std::system_category());
@@ -71,7 +75,7 @@ std::filesystem::path executable_path(std::error_code& ec) noexcept
     }
 
 #elif defined(__linux__)
-    std::vector<char> buffer(256);
+    std::vector<char> buffer(PATH_MAX);
     while (true)
     {
         const ssize_t size = readlink("/proc/self/exe", buffer.data(), buffer.size());
@@ -100,7 +104,7 @@ std::filesystem::path executable_path(std::error_code& ec) noexcept
     }
 
     std::error_code canon_ec;
-    auto canonical = std::filesystem::canonical(std::filesystem::path(buffer.data()), canon_ec);
+    const auto canonical = std::filesystem::canonical(buffer.data(), canon_ec);
     if (canon_ec)
     {
         ec = canon_ec;
@@ -131,7 +135,7 @@ std::filesystem::path executable_path()
 
 std::filesystem::path executable_directory(std::error_code& ec) noexcept
 {
-    auto path = executable_path(ec);
+    const auto path = executable_path(ec);
     if (ec)
         return {};
     return path.parent_path();
@@ -149,15 +153,20 @@ std::filesystem::path executable_directory()
 // ============================================================================
 // Temporary directory
 // ============================================================================
+// Note: On Emscripten, MEMFS is exposed through the standard <filesystem>
+// APIs, so no special linking or flags are needed.
 
 std::filesystem::path temp_directory(std::error_code& ec) noexcept
 {
 #if defined(__EMSCRIPTEN__)
-    const std::filesystem::path path{ "/tmp" };
-    std::filesystem::create_directories(path, ec);
+    // MEMFS creates /tmp at runtime startup, so this is normally a no-op.
+    // We still guard against it in case a custom FS mount or future Emscripten
+    // change removes the implicit /tmp. The cost is one stat() call.
+    const std::filesystem::path tmp{"/tmp"};
+    std::filesystem::create_directories(tmp, ec);
     if (ec)
         return {};
-    return path;
+    return tmp;
 #else
     return std::filesystem::temp_directory_path(ec);
 #endif

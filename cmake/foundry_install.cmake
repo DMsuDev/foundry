@@ -48,6 +48,12 @@ install(
 # CMake package config
 # ------------------------------------------------------------------------------
 
+if(EMSCRIPTEN)
+  set(FOUNDRY_BUILT_FOR_EMSCRIPTEN ON)
+else()
+  set(FOUNDRY_BUILT_FOR_EMSCRIPTEN OFF)
+endif()
+
 configure_package_config_file(
   "${PROJECT_SOURCE_DIR}/cmake/FoundryConfig.cmake.in"
   "${PROJECT_BINARY_DIR}/cmake/FoundryConfig.cmake"

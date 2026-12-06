@@ -15,7 +15,7 @@ set(FOUNDRY_BASE_FOLDER "${CMAKE_CURRENT_SOURCE_DIR}")
 list(APPEND CMAKE_MODULE_PATH "${FOUNDRY_BASE_FOLDER}/cmake")
 
 # ------------------------------------------------------------------------------
-#  Version
+#  Project
 # ------------------------------------------------------------------------------
 include(foundry_version)
 foundry_load_version(FOUNDRY_VERSION FOUNDRY_VERSION_CORE FOUNDRY_VERSION_PRERELEASE)
@@ -39,20 +39,17 @@ option(FOUNDRY_BUILD_TESTS           "Build Foundry's unit-test suite."         
 option(FOUNDRY_BUILD_EXAMPLES        "Build Foundry's example programs."              ${PROJECT_IS_TOP_LEVEL})
 option(FOUNDRY_BUILD_WARNINGS        "Enable strict compiler warning suites."         ${PROJECT_IS_TOP_LEVEL})
 option(FOUNDRY_ENABLE_COVERAGE       "Enable code coverage for Foundry's tests."      OFF)
+
 # --- Warnings ---
 option(FOUNDRY_WARNINGS_AS_ERRORS    "Treat compiler warnings as hard errors."        OFF)
+
 # --- Integration Tests ---
 option(FOUNDRY_CONSUMER_TESTS         "Build Foundry's consumer integration tests."    OFF)
 option(FOUNDRY_CONSUMER_TESTS_CLEANUP "Clean up install test artifacts after running." OFF)
 
 # ------------------------------------------------------------------------------
-#  Option Validation & Derived Settings
+#  Option Validation
 # ------------------------------------------------------------------------------
-
-if (DEFINED CMAKE_TOOLCHAIN_FILE)
-  message(STATUS "Using toolchain file: \"${CMAKE_TOOLCHAIN_FILE}\"")
-endif()
-
 if(FOUNDRY_WARNINGS_AS_ERRORS AND NOT FOUNDRY_BUILD_WARNINGS)
   message(FATAL_ERROR
     "[Foundry] FOUNDRY_WARNINGS_AS_ERRORS=ON requires FOUNDRY_BUILD_WARNINGS=ON. "
@@ -67,6 +64,12 @@ if(FOUNDRY_ENABLE_COVERAGE AND NOT FOUNDRY_BUILD_TESTS)
   message(FATAL_ERROR "[Foundry] FOUNDRY_ENABLE_COVERAGE requires FOUNDRY_BUILD_TESTS=ON.")
 endif()
 
+if(EMSCRIPTEN AND BUILD_SHARED_LIBS)
+  message(FATAL_ERROR
+    "[Foundry] Emscripten builds use static libraries. "
+    "Set BUILD_SHARED_LIBS=OFF; native platforms remain unchanged.")
+endif()
+
 # ------------------------------------------------------------------------------
 #  Global Settings
 # ------------------------------------------------------------------------------
@@ -75,14 +78,14 @@ set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 # Standard install directories (bin, lib, include, etc.) with platform-specific defaults.
 include(GNUInstallDirs)
 
-# ------------------------------------------------------------------------------
-#  Output Layout & Platform Defaults  (top-level only)
-# ------------------------------------------------------------------------------
-
 if(PROJECT_IS_TOP_LEVEL)
   set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/${CMAKE_INSTALL_BINDIR}")
   set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR}")
   set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}/${CMAKE_INSTALL_LIBDIR}")
+endif()
+
+if (DEFINED CMAKE_TOOLCHAIN_FILE)
+  message(STATUS "Using toolchain file: \"${CMAKE_TOOLCHAIN_FILE}\"")
 endif()
 
 # ------------------------------------------------------------------------------
@@ -97,18 +100,15 @@ configure_file(
 # ------------------------------------------------------------------------------
 #  Library Sources Processing
 # ------------------------------------------------------------------------------
-option(BUILD_SHARED_LIBS "Build shared libraries." OFF)
-
-if(EMSCRIPTEN AND BUILD_SHARED_LIBS)
-  message(FATAL_ERROR
-    "[Foundry] Emscripten builds use static libraries. "
-    "Set BUILD_SHARED_LIBS=OFF; native platforms remain unchanged.")
-endif()
-
 file(GLOB_RECURSE FOUNDRY_SOURCES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/*.cpp")
 
 add_library(Foundry ${FOUNDRY_SOURCES})
 add_library(Foundry::Foundry ALIAS Foundry)
+
+set_target_properties(Foundry PROPERTIES
+  OUTPUT_NAME "foundry"
+  DEBUG_POSTFIX "d"
+)
 
 target_include_directories(Foundry PUBLIC
   $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
@@ -116,27 +116,23 @@ target_include_directories(Foundry PUBLIC
   $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
 
+target_compile_features(Foundry PUBLIC cxx_std_17)
+
+# --- Compiler & Warnings ---
 foundry_configure_compiler(Foundry)
 foundry_configure_warnings(Foundry)
 foundry_enable_coverage(Foundry)
 foundry_strip_dead_code(Foundry)
 
-target_compile_features(Foundry PUBLIC cxx_std_17)
-
-# --- Configuration of macro definitions Export/Import ---
+# --- Shared library macro definitions Export/Import ---
 if(BUILD_SHARED_LIBS)
-  # Define FOUNDRY_SHARED_LIBRARY globally for the library and its consumers
-  target_compile_definitions(Foundry PUBLIC FOUNDRY_SHARED_LIBRARY)
-
-  # Private macro that is only defined when compiling the Foundry source files
-  target_compile_definitions(Foundry PRIVATE FOUNDRY_EXPORT_SYMBOLS)
+  target_compile_definitions(Foundry
+    PUBLIC  FOUNDRY_SHARED_LIBRARY # Define for consumers of the shared library
+    PRIVATE FOUNDRY_EXPORT_SYMBOLS # Define for the library itself when building
+  )
 
   set_target_properties(Foundry
     PROPERTIES
-      # Output binary naming (applies to all platforms)
-      OUTPUT_NAME "foundry"
-      DEBUG_POSTFIX "d"
-
       # Hide symbols by default unless explicitly exported (GCC/Clang)
       CXX_VISIBILITY_PRESET hidden
       VISIBILITY_INLINES_HIDDEN ON

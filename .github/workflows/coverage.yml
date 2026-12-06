@@ -5,16 +5,20 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/coverage.yml"
+      - "CMakeLists.txt"
+      - "cmake/**"
       - "include/**"
-      - "tests/**"
       - "src/**"
+      - "tests/**"
   pull_request:
     branches: [main]
     paths:
       - ".github/workflows/coverage.yml"
+      - "CMakeLists.txt"
+      - "cmake/**"
       - "include/**"
-      - "tests/**"
       - "src/**"
+      - "tests/**"
   workflow_dispatch:
 
 jobs:
@@ -29,7 +33,7 @@ jobs:
       - name: Install lcov
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y lcov
+          sudo apt-get install -y --no-install-recommends lcov
 
       - name: Configure
         run: |
@@ -48,14 +52,24 @@ jobs:
         working-directory: build
         run: ctest --output-on-failure --parallel
 
-      - name: Collect coverage
+      - name: Collect & filter coverage
         run: |
           lcov \
             --capture \
             --directory build \
-            --output-file coverage.info \
+            --base-directory . \
+            --output-file coverage.raw.info \
             --no-external \
+            --ignore-errors inconsistent,mismatch,unused
+
+          lcov \
+            --remove coverage.raw.info \
+            "${{ github.workspace }}/tests/*" \
+            "${{ github.workspace }}/build/*" \
+            --output-file coverage.info \
             --ignore-errors unused
+
+          lcov --list coverage.info
 
       - name: Upload to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1

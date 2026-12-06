@@ -11,6 +11,7 @@
 #  Emscripten Test Runtime Flags
 # ------------------------------------------------------------------------------
 if(EMSCRIPTEN)
+  # Threading support is required cause `test_run_once` use std::thread internally.
   add_compile_options(-pthread -fexceptions)
   add_link_options(-pthread -fexceptions)
 endif()
@@ -82,8 +83,8 @@ foundry_enable_coverage(foundry_tests)
 
 if(EMSCRIPTEN)
   target_link_options(foundry_tests PRIVATE
-    "-sPTHREAD_POOL_SIZE=4"
-    "-sEXIT_RUNTIME=1"
+    "-sPTHREAD_POOL_SIZE=16"   # must be >= max concurrent threads or join() deadlocks
+    "-sEXIT_RUNTIME=1"         # terminate process when main() returns
   )
 endif()
 

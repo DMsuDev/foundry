@@ -241,6 +241,13 @@ function(foundry_enable_coverage target)
     return()
   endif()
 
+  if(EMSCRIPTEN)
+    message(WARNING
+      "[Foundry] Code coverage is not practically collectable in WebAssembly. "
+      "Skipping coverage instrumentation.")
+    return()
+  endif()
+
   if(NOT TARGET "${target}")
     message(FATAL_ERROR "foundry_enable_coverage: target '${target}' does not exist.")
   endif()
