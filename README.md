@@ -1,4 +1,6 @@
-# Foundry
+<div align="center">
+
+# F O U N D R Y
 
 [![C++17](https://img.shields.io/badge/Language-C%2B%2B17-00599C?style=flat&logo=cplusplus&logoColor=white)](https://isocpp.org/)
 [![Coverage](https://codecov.io/gh/DMsuDev/foundry/graph/badge.svg)](https://codecov.io/gh/DMsuDev/foundry)
@@ -6,9 +8,15 @@
 [![License MIT](https://img.shields.io/github/license/DMsuDev/foundry?style=flat&label=License&logo=open-source-initiative&logoColor=white)](https://github.com/DMsuDev/foundry/blob/main/LICENSE)
 ![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20WebAssembly-654FF0?style=flat&logo=webassembly&logoColor=white)
 
+</div>
+
 **Foundry** is a cross-platform C++ utility library that collects small, self-contained tools commonly needed across projects, so they don't have to be rewritten each time. It focuses on a handful of dependency-light building blocks with clear, minimal APIs.
 
 Built with **C++17** as its baseline standard, Foundry targets **Linux, macOS, Windows, and WebAssembly (Emscripten)**, and each utility can be adopted on its own without pulling in the rest of the library.
+
+<p align="center">
+  <img src="docs/images/foundry-workbench.svg" alt="Foundry C++17 API Preview" width="752"/>
+</p>
 
 ## Features
 
@@ -19,11 +27,9 @@ Built with **C++17** as its baseline standard, Foundry targets **Linux, macOS, W
 - **Semantic Version** - Lightweight parser and representation for Semantic Versioning. [`semver_example.cpp`](examples/types/semver_example.cpp)
 - **Platform Paths** - Runtime resolution of working directory, executable path, and temp directory as `std::filesystem::path`. [`paths_example.cpp`](examples/platform/paths_example.cpp)
 
-## CMake integration
+## CMake Integration
 
-Foundry can be integrated into a CMake project using either `FetchContent` or `add_subdirectory()`.
-
-### FetchContent
+Link against the `Foundry::Foundry` target using `FetchContent` or a local subdirectory:
 
 ```cmake
 include(FetchContent)
@@ -39,23 +45,58 @@ FetchContent_MakeAvailable(foundry)
 target_link_libraries(my_app PRIVATE Foundry::Foundry)
 ```
 
-### Subdirectory
+Alternatively, if you vendor the repository locally:
 
 ```cmake
 add_subdirectory(vendor/foundry)
 target_link_libraries(my_app PRIVATE Foundry::Foundry)
 ```
 
-### Emscripten
+### WebAssembly (Emscripten)
 
-Build Foundry as a static library using Emscripten's CMake wrapper:
+Configure and build Foundry as a static library using Emscripten's CMake toolchain wrapper:
 
 ```sh
 emcmake cmake -S . -B build-emscripten -DBUILD_SHARED_LIBS=OFF
 cmake --build build-emscripten
 ```
 
-> **Note:** On WebAssembly, `working_directory()` and `temp_directory()` (`/tmp`) operate on Emscripten's virtual filesystem (MEMFS), while `executable_path()` and `executable_directory()` return `std::errc::not_supported`.
+## Related Projects
+
+Explore other independent C++ libraries and tools built with the same focus on clean architecture and cross-platform reliability:
+
+<table>
+  <tr>
+    <td width="38%" align="center" valign="middle">
+      <a href="https://github.com/DMsuDev/vigil">
+        <img src="https://raw.githubusercontent.com/DMsuDev/vigil/main/docs/images/vigil-terminal.svg" alt="Vigil Diagnostics & Logging Demo" width="100%"/>
+      </a>
+    </td>
+    <td width="62%" valign="top">
+      <h3>Vigil</h3>
+      <p><em>Structured Logging, Assertions &amp; Crash Diagnostics for C++17</em></p>
+      <p>
+        Built on top of <code>spdlog</code>, Vigil brings production-grade observability to C++ applications with asynchronous logging, lifecycle hooks, rate-limiting policies, scoped execution timers, and automatic stack-trace capture on fatal signals.
+      </p>
+        <a href="https://github.com/DMsuDev/vigil"><strong>View repository</strong></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="38%" align="center" valign="middle">
+      <a href="https://github.com/DMsuDev/Sortly">
+        <img src="https://raw.githubusercontent.com/DMsuDev/Sortly/main/docs/images/preview.png" alt="Sortly Algorithm Visualizer Preview" width="100%"/>
+      </a>
+    </td>
+    <td width="62%" valign="top">
+      <h3>Sortly</h3>
+      <p><em>Precomputed Step-by-Step Sorting Visualizer in C++23</em></p>
+      <p>
+        Powered by GLFW, OpenGL, and Dear ImGui, Sortly decouples algorithm execution from rendering-recording every comparison, swap, and overwrite ahead of time to enable bidirectional playback and real-time side-by-side benchmarking.
+      </p>
+        <a href="https://github.com/DMsuDev/Sortly"><strong>View repository</strong></a>
+    </td>
+  </tr>
+</table>
 
 ## License
 
