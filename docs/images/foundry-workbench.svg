@@ -85,7 +85,7 @@
     <!-- Slide 3: Flags<E> -->
     <g class="code s3">
       <text x="60" y="72"><tspan fill="#ff7b72">#include</tspan> <tspan fill="#a5d6ff">&lt;foundry/types/flags.h&gt;</tspan></text>
-      <text x="60" y="120"><tspan fill="#ff7b72">enum class</tspan> <tspan fill="#ffa657">Perm</tspan><tspan fill="#c9d1d9"> : </tspan><tspan fill="#79c0ff">uint32_t</tspan><tspan fill="#c9d1d9"> { Read = </tspan><tspan fill="#79c0ff">FOUNDRY_BIT</tspan><tspan fill="#c9d1d9">(</tspan><tspan fill="#79c0ff">0</tspan><tspan fill="#c9d1d9">), Write = </tspan><tspan fill="#79c0ff">FOUNDRY_BIT</tspan><tspan fill="#c9d1d9">(</tspan><tspan fill="#79c0ff">1</tspan><tspan fill="#c9d1d9">) };</tspan></text>
+      <text x="60" y="120"><tspan fill="#ff7b72">enum class</tspan> <tspan fill="#ffa657">Perm</tspan><tspan fill="#c9d1d9"> : </tspan><tspan fill="#79c0ff">uint32_t</tspan><tspan fill="#c9d1d9"> { Read = </tspan><tspan fill="#79c0ff">1u</tspan><tspan fill="#c9d1d9"> &lt;&lt; </tspan><tspan fill="#79c0ff">0</tspan><tspan fill="#c9d1d9">, Write = </tspan><tspan fill="#79c0ff">1u</tspan><tspan fill="#c9d1d9"> &lt;&lt; </tspan><tspan fill="#79c0ff">1</tspan><tspan fill="#c9d1d9"> };</tspan></text>
       <text x="60" y="144"><tspan fill="#79c0ff">FOUNDRY_DECLARE_FLAGS</tspan><tspan fill="#c9d1d9">(Perm)</tspan></text>
       <text x="60" y="168"><tspan fill="#79c0ff">foundry::types::Flags</tspan><tspan fill="#c9d1d9">&lt;Perm&gt; perms = Perm::Read | Perm::Write;</tspan></text>
       <text x="60" y="192"><tspan fill="#ff7b72">if</tspan><tspan fill="#c9d1d9"> (perms.has(Perm::Write)) {</tspan></text>
