@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 752 307">
+  <style>
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+    .ln { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #484f58; text-anchor: end; }
+    .tab-txt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+
+    .s1 { animation: slide1 12s infinite; }
+    .s2 { animation: slide2 12s infinite; }
+    .s3 { animation: slide3 12s infinite; }
+    .s4 { animation: slide4 12s infinite; }
+
+    .t1 { animation: tab1 12s infinite; }
+    .t2 { animation: tab2 12s infinite; }
+    .t3 { animation: tab3 12s infinite; }
+    .t4 { animation: tab4 12s infinite; }
+
+    @keyframes slide1 { 0%, 22% { opacity: 1; } 25%, 97% { opacity: 0; } 100% { opacity: 1; } }
+    @keyframes slide2 { 0%, 22% { opacity: 0; } 25%, 47% { opacity: 1; } 50%, 100% { opacity: 0; } }
+    @keyframes slide3 { 0%, 47% { opacity: 0; } 50%, 72% { opacity: 1; } 75%, 100% { opacity: 0; } }
+    @keyframes slide4 { 0%, 72% { opacity: 0; } 75%, 97% { opacity: 1; } 100% { opacity: 0; } }
+
+    @keyframes tab1 { 0%, 22% { fill: #0d1117; stroke: #58a6ff; } 25%, 97% { fill: #161b22; stroke: transparent; } 100% { fill: #0d1117; stroke: #58a6ff; } }
+    @keyframes tab2 { 0%, 22% { fill: #161b22; stroke: transparent; } 25%, 47% { fill: #0d1117; stroke: #58a6ff; } 50%, 100% { fill: #161b22; stroke: transparent; } }
+    @keyframes tab3 { 0%, 47% { fill: #161b22; stroke: transparent; } 50%, 72% { fill: #0d1117; stroke: #58a6ff; } 75%, 100% { fill: #161b22; stroke: transparent; } }
+    @keyframes tab4 { 0%, 72% { fill: #161b22; stroke: transparent; } 75%, 97% { fill: #0d1117; stroke: #58a6ff; } 100% { fill: #161b22; stroke: transparent; } }
+  </style>
+
+  <g transform="translate(16, 16)">
+    <!-- Ventana principal (720 x 275) -->
+    <rect width="720" height="275" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.5"/>
+
+    <!-- Barra superior -->
+    <path d="M 12 0 H 708 A 12 12 0 0 1 720 12 V 42 H 0 V 12 A 12 12 0 0 1 12 0 Z" fill="#161b22"/>
+    <circle cx="22" cy="21" r="5.5" fill="#ff5f56"/>
+    <circle cx="40" cy="21" r="5.5" fill="#ffbd2e"/>
+    <circle cx="58" cy="21" r="5.5" fill="#27c93f"/>
+
+    <!-- Pestanas centradas horizontalmente -->
+    <rect class="t1" x="116" y="7" width="124" height="28" rx="6" stroke-width="1"/>
+    <text class="tab-txt" x="178" y="25" text-anchor="middle" fill="#c9d1d9">scope_guard.h</text>
+
+    <rect class="t2" x="248" y="7" width="96" height="28" rx="6" stroke-width="1"/>
+    <text class="tab-txt" x="296" y="25" text-anchor="middle" fill="#c9d1d9">result.h</text>
+
+    <rect class="t3" x="352" y="7" width="92" height="28" rx="6" stroke-width="1"/>
+    <text class="tab-txt" x="398" y="25" text-anchor="middle" fill="#c9d1d9">flags.h</text>
+
+    <rect class="t4" x="452" y="7" width="152" height="28" rx="6" stroke-width="1"/>
+    <text class="tab-txt" x="528" y="25" text-anchor="middle" fill="#c9d1d9">semantic_version.h</text>
+
+    <line x1="0" y1="42" x2="720" y2="42" stroke="#30363d" stroke-width="1"/>
+
+    <!-- Numeros de linea (1 - 7) y separador sutil -->
+    <g class="ln">
+      <text x="34" y="72">1</text>
+      <text x="34" y="96">2</text>
+      <text x="34" y="120">3</text>
+      <text x="34" y="144">4</text>
+      <text x="34" y="168">5</text>
+      <text x="34" y="192">6</text>
+      <text x="34" y="216">7</text>
+    </g>
+    <line x1="46" y1="54" x2="46" y2="226" stroke="#21262d" stroke-width="1"/>
+
+    <!-- Slide 1: ScopeGuard -->
+    <g class="code s1">
+      <text x="60" y="72"><tspan fill="#ff7b72">#include</tspan> <tspan fill="#a5d6ff">&lt;foundry/memory/scope_guard.h&gt;</tspan></text>
+      <text x="60" y="120"><tspan fill="#ff7b72">void</tspan> <tspan fill="#d2a8ff">commit_transaction</tspan><tspan fill="#c9d1d9">(Database&amp; db) {</tspan></text>
+      <text x="80" y="144"><tspan fill="#79c0ff">FOUNDRY_SCOPE_EXIT_NAMED</tspan><tspan fill="#c9d1d9">(rollback) { db.revert(); };</tspan></text>
+      <text x="80" y="168"><tspan fill="#ff7b72">if</tspan><tspan fill="#c9d1d9"> (!db.write_records()) </tspan><tspan fill="#ff7b72">return</tspan><tspan fill="#c9d1d9">; </tspan><tspan fill="#8b949e">// Triggers rollback automatically</tspan></text>
+      <text x="80" y="192"><tspan fill="#c9d1d9">rollback.dismiss(); </tspan><tspan fill="#8b949e">// Operation succeeded, disarm guard</tspan></text>
+      <text x="60" y="216"><tspan fill="#c9d1d9">}</tspan></text>
+    </g>
+
+    <!-- Slide 2: Result<T, E> -->
+    <g class="code s2">
+      <text x="60" y="72"><tspan fill="#ff7b72">#include</tspan> <tspan fill="#a5d6ff">&lt;foundry/types/result.h&gt;</tspan></text>
+      <text x="60" y="120"><tspan fill="#ff7b72">auto</tspan> <tspan fill="#d2a8ff">parse_port</tspan><tspan fill="#c9d1d9">(std::string_view raw) -&gt; </tspan><tspan fill="#ff7b72">int</tspan><tspan fill="#c9d1d9"> {</tspan></text>
+      <text x="80" y="144"><tspan fill="#ff7b72">return</tspan><tspan fill="#c9d1d9"> parse_int(raw)</tspan></text>
+      <text x="100" y="168"><tspan fill="#c9d1d9">.transform([](</tspan><tspan fill="#ff7b72">int</tspan><tspan fill="#c9d1d9"> n) { </tspan><tspan fill="#ff7b72">return</tspan><tspan fill="#c9d1d9"> n * </tspan><tspan fill="#79c0ff">2</tspan><tspan fill="#c9d1d9">; })</tspan></text>
+      <text x="100" y="192"><tspan fill="#c9d1d9">.and_then(check_positive)</tspan></text>
+      <text x="100" y="216"><tspan fill="#c9d1d9">.value_or(</tspan><tspan fill="#79c0ff">8080</tspan><tspan fill="#c9d1d9">); </tspan><tspan fill="#8b949e">// Zero-exception monadic chaining</tspan></text>
+    </g>
+
+    <!-- Slide 3: Flags<E> -->
+    <g class="code s3">
+      <text x="60" y="72"><tspan fill="#ff7b72">#include</tspan> <tspan fill="#a5d6ff">&lt;foundry/types/flags.h&gt;</tspan></text>
+      <text x="60" y="120"><tspan fill="#ff7b72">enum class</tspan> <tspan fill="#ffa657">Perm</tspan><tspan fill="#c9d1d9"> : </tspan><tspan fill="#79c0ff">uint32_t</tspan><tspan fill="#c9d1d9"> { Read = </tspan><tspan fill="#79c0ff">FOUNDRY_BIT</tspan><tspan fill="#c9d1d9">(</tspan><tspan fill="#79c0ff">0</tspan><tspan fill="#c9d1d9">), Write = </tspan><tspan fill="#79c0ff">FOUNDRY_BIT</tspan><tspan fill="#c9d1d9">(</tspan><tspan fill="#79c0ff">1</tspan><tspan fill="#c9d1d9">) };</tspan></text>
+      <text x="60" y="144"><tspan fill="#79c0ff">FOUNDRY_DECLARE_FLAGS</tspan><tspan fill="#c9d1d9">(Perm)</tspan></text>
+      <text x="60" y="168"><tspan fill="#79c0ff">foundry::types::Flags</tspan><tspan fill="#c9d1d9">&lt;Perm&gt; perms = Perm::Read | Perm::Write;</tspan></text>
+      <text x="60" y="192"><tspan fill="#ff7b72">if</tspan><tspan fill="#c9d1d9"> (perms.has(Perm::Write)) {</tspan></text>
+      <text x="80" y="216"><tspan fill="#8b949e">// Type-safe bitmask: prevents mixing unrelated enums at compile time</tspan></text>
+    </g>
+
+    <!-- Slide 4: SemanticVersion -->
+    <g class="code s4">
+      <text x="60" y="72"><tspan fill="#ff7b72">#include</tspan> <tspan fill="#a5d6ff">&lt;foundry/types/semantic_version.h&gt;</tspan></text>
+      <text x="60" y="120"><tspan fill="#ff7b72">using</tspan> <tspan fill="#ffa657">SemVer</tspan><tspan fill="#c9d1d9"> = </tspan><tspan fill="#79c0ff">foundry::types::SemanticVersion</tspan><tspan fill="#c9d1d9">;</tspan></text>
+      <text x="60" y="144"><tspan fill="#ff7b72">if</tspan><tspan fill="#c9d1d9"> (</tspan><tspan fill="#ff7b72">const auto</tspan><tspan fill="#c9d1d9"> ver = SemVer::parse(</tspan><tspan fill="#a5d6ff">"2.4.0-rc.1+build.42"</tspan><tspan fill="#c9d1d9">)) {</tspan></text>
+      <text x="80" y="168"><tspan fill="#ff7b72">bool</tspan><tspan fill="#c9d1d9"> compatible = ver-&gt;at_least(</tspan><tspan fill="#79c0ff">2</tspan><tspan fill="#c9d1d9">, </tspan><tspan fill="#79c0ff">0</tspan><tspan fill="#c9d1d9">, </tspan><tspan fill="#79c0ff">0</tspan><tspan fill="#c9d1d9">);</tspan></text>
+      <text x="80" y="192"><tspan fill="#8b949e">// Full SemVer 2.0.0 precedence &amp; build metadata support</tspan></text>
+      <text x="60" y="216"><tspan fill="#c9d1d9">}</tspan></text>
+    </g>
+
+    <!-- Barra inferior -->
+    <line x1="0" y1="242" x2="720" y2="242" stroke="#30363d" stroke-width="1"/>
+    <text x="24" y="263" font-family="ui-monospace, monospace" font-size="11.5" fill="#58a6ff">Foundry::Foundry</text>
+    <text x="696" y="263" text-anchor="end" font-family="ui-monospace, monospace" font-size="11.5" fill="#8b949e">C++17 - Linux | macOS | Windows | WebAssembly</text>
+  </g>
+</svg>
