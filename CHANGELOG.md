@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### 🐛 Bug Fixes
+
+- Update runners to ubuntu-24.04 for all workflows ([b95b239](https://github.com/DMsuDev/foundry/commit/b95b2391b254d7110ec794c98818e2816ee0d90f))
+
+- Enhance third-party warning handling and coverage instrumentation ([25a79a7](https://github.com/DMsuDev/foundry/commit/25a79a7d7ac64c70081f635867ae5a246a174483))
+
+- Update permission enum values to use FOUNDRY_BIT macro ([f0c3f10](https://github.com/DMsuDev/foundry/commit/f0c3f10186bc1558d71d43bdfaeea8ed28a33422))
+
+### 🚜 Refactor
+
+- Rearrange project section and conditionally set global properties ([3128172](https://github.com/DMsuDev/foundry/commit/31281724032834789af5d4c3665b128cea65056e))
+
+### 🔧 Maintenance
+
+- Allow inline HTML elements in markdownlint config ([911a962](https://github.com/DMsuDev/foundry/commit/911a96247e23cbb8994f2729dea47e5f239ba5e6))
+
 ## [0.7.2] - 2026-12-06
 
 ### 🐛 Bug Fixes
