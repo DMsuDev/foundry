@@ -167,8 +167,12 @@ endfunction()
 # ------------------------------------------------------------------------------
 # foundry_disable_third_party_warnings(target)
 #
-# Silences all warnings for a third-party target so it is compiled
-# independently from Foundry's warning policy.
+# Silences diagnostics from a third-party target without overriding its own
+# compiler flags. Marks its headers as SYSTEM and disables Foundry's
+# warning-as-error
+#
+# Safe to call on INTERFACE and IMPORTED targets. Pass a real target name
+# (e.g. "fmt"), not an alias such as "fmt::fmt".
 # ------------------------------------------------------------------------------
 
 function(foundry_disable_third_party_warnings target)
@@ -176,11 +180,26 @@ function(foundry_disable_third_party_warnings target)
     message(FATAL_ERROR "foundry_disable_third_party_warnings: target '${target}' does not exist.")
   endif()
 
-  set_target_properties("${target}" PROPERTIES COMPILE_WARNING_AS_ERROR OFF)
+  get_target_property(_imported "${target}" IMPORTED)
+  get_target_property(_type "${target}" TYPE)
 
-  target_compile_options("${target}" PRIVATE
-    $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-w>
-    $<$<CXX_COMPILER_ID:MSVC>:/W0>
+  # Ensure third-party headers are treated as system headers so compiler
+  # warnings and clang-tidy ignore diagnostics originating inside them.
+  get_target_property(_inc_dirs "${target}" INTERFACE_INCLUDE_DIRECTORIES)
+  if(_inc_dirs)
+    set_target_properties("${target}" PROPERTIES
+      INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${_inc_dirs}"
+    )
+  endif()
+
+    # Imported and INTERFACE targets do not compile source files directly.
+  if(_imported OR _type STREQUAL "INTERFACE_LIBRARY")
+    return()
+  endif()
+
+  set_target_properties("${target}" PROPERTIES
+    COMPILE_WARNING_AS_ERROR OFF
+    CXX_CLANG_TIDY ""
   )
 endfunction()
 
@@ -189,6 +208,7 @@ endfunction()
 #
 # Enables per-target dead-code stripping for the Release configuration.
 # Each toolchain uses its own mechanism:
+#
 #   - GCC/Clang (Linux):  -ffunction-sections/-fdata-sections + --gc-sections
 #   - AppleClang (macOS): -dead_strip
 #   - MSVC (Windows):     /Gy + /OPT:REF
@@ -197,6 +217,10 @@ endfunction()
 function(foundry_strip_dead_code target)
   if(NOT TARGET "${target}")
     message(FATAL_ERROR "foundry_strip_dead_code: target '${target}' does not exist.")
+  endif()
+
+  if(FOUNDRY_ENABLE_COVERAGE)
+    return()
   endif()
 
   _foundry_target_scope("${target}" _scope)
@@ -253,13 +277,21 @@ function(foundry_enable_coverage target)
   endif()
 
   _foundry_target_scope("${target}" _scope)
+  get_target_property(_type "${target}" TYPE)
+
+  # Static libraries leave coverage runtime linkage to their consumers.
+  if(_type STREQUAL "STATIC_LIBRARY")
+    set(_link_scope PUBLIC)
+  else()
+    set(_link_scope "${_scope}")
+  endif()
 
   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options("${target}" ${_scope}
       --coverage
       -O0
     )
-    target_link_options("${target}" ${_scope} --coverage)
+    target_link_options("${target}" ${_link_scope} --coverage)
 
   elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|AppleClang")
     target_compile_options("${target}" ${_scope}
@@ -267,12 +299,17 @@ function(foundry_enable_coverage target)
       -fcoverage-mapping
       -O0
     )
-    target_link_options("${target}" ${_scope} -fprofile-instr-generate)
+    target_link_options("${target}" ${_link_scope} -fprofile-instr-generate)
 
   else()
     message(FATAL_ERROR
       "foundry_enable_coverage: compiler '${CMAKE_CXX_COMPILER_ID}' "
       "does not support code coverage instrumentation."
     )
+  endif()
+
+  if(NOT _FOUNDARY_COVERAGE_LOGGED)
+    set(_FOUNDARY_COVERAGE_LOGGED TRUE CACHE INTERNAL "")
+    message(STATUS "foundry: Code coverage instrumentation enabled (${CMAKE_CXX_COMPILER_ID})")
   endif()
 endfunction()
