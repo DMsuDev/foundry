@@ -15,11 +15,14 @@ set(FOUNDRY_BASE_FOLDER "${CMAKE_CURRENT_SOURCE_DIR}")
 list(APPEND CMAKE_MODULE_PATH "${FOUNDRY_BASE_FOLDER}/cmake")
 
 # ------------------------------------------------------------------------------
-#  Project
+#  Version
 # ------------------------------------------------------------------------------
 include(foundry_version)
 foundry_load_version(FOUNDRY_VERSION FOUNDRY_VERSION_CORE FOUNDRY_VERSION_PRERELEASE)
 
+# ------------------------------------------------------------------------------
+#  Project
+# ------------------------------------------------------------------------------
 project(Foundry
   LANGUAGES   CXX
   VERSION     ${FOUNDRY_VERSION_CORE}
@@ -73,7 +76,9 @@ endif()
 # ------------------------------------------------------------------------------
 #  Global Settings
 # ------------------------------------------------------------------------------
-set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+if(PROJECT_IS_TOP_LEVEL)
+  set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+endif()
 
 # Standard install directories (bin, lib, include, etc.) with platform-specific defaults.
 include(GNUInstallDirs)
