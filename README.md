@@ -72,13 +72,11 @@ Explore other independent C++ libraries and tools built with the same focus on c
         <img src="https://raw.githubusercontent.com/DMsuDev/vigil/main/docs/images/vigil-terminal.svg" alt="Vigil Diagnostics & Logging Demo" width="100%"/>
       </a>
     </td>
-    <td width="62%" valign="top">
-      <h3>Vigil</h3>
-      <p><em>Structured Logging, Assertions &amp; Crash Diagnostics for C++17</em></p>
-      <p>
-        Built on top of <code>spdlog</code>, Vigil brings production-grade observability to C++ applications with asynchronous logging, lifecycle hooks, rate-limiting policies, scoped execution timers, and automatic stack-trace capture on fatal signals.
-      </p>
-        <a href="https://github.com/DMsuDev/vigil"><strong>View repository</strong></a>
+    <td width="62%" valign="middle">
+      <b>Vigil</b><br/>
+      <em>Structured Logging, Assertions &amp; Crash Diagnostics for C++17</em><br/><br/>
+      Built on top of <code>spdlog</code>, Vigil brings production-grade observability to C++ applications with asynchronous logging, lifecycle hooks, rate-limiting policies, scoped execution timers, and automatic stack-trace capture on fatal signals.<br/><br/>
+      <a href="https://github.com/DMsuDev/vigil"><strong>View repository</strong></a>
     </td>
   </tr>
   <tr>
@@ -87,13 +85,11 @@ Explore other independent C++ libraries and tools built with the same focus on c
         <img src="https://raw.githubusercontent.com/DMsuDev/Sortly/main/docs/images/preview.png" alt="Sortly Algorithm Visualizer Preview" width="100%"/>
       </a>
     </td>
-    <td width="62%" valign="top">
-      <h3>Sortly</h3>
-      <p><em>Precomputed Step-by-Step Sorting Visualizer in C++23</em></p>
-      <p>
-        Powered by GLFW, OpenGL, and Dear ImGui, Sortly decouples algorithm execution from rendering-recording every comparison, swap, and overwrite ahead of time to enable bidirectional playback and real-time side-by-side benchmarking.
-      </p>
-        <a href="https://github.com/DMsuDev/Sortly"><strong>View repository</strong></a>
+    <td width="62%" valign="middle">
+      <b>Sortly</b><br/>
+      <em>Precomputed Step-by-Step Sorting Visualizer in C++23</em><br/><br/>
+      Powered by GLFW, OpenGL, and Dear ImGui, Sortly decouples algorithm execution from rendering-recording every comparison, swap, and overwrite ahead of time to enable bidirectional playback and real-time side-by-side benchmarking.<br/><br/>
+      <a href="https://github.com/DMsuDev/Sortly"><strong>View repository</strong></a>
     </td>
   </tr>
 </table>
