@@ -51,20 +51,17 @@ namespace foundry {
 // bad_result_access
 // ============================================================================
 
-/// @brief Exception thrown when accessing a Result in the wrong state.
-///
-/// Thrown by `value()` on an error result, or `error()` on a success result.
-/// When thrown by `value()`, carries a copy of the error that caused the
-/// failure -- mirrors `std::bad_expected_access<E>` (C++23). When thrown by
-/// `error()`, there is no error to report, so `error()` on the exception
-/// itself returns an empty `std::optional`.
-template <typename E>
-class bad_result_access : public std::logic_error
+namespace detail {
+
+/// @cond INTERNAL
+// A thrown exception must be copy-constructible, so a move-only E cannot be stored.
+template <typename E, bool = std::is_copy_constructible_v<E>>
+class bad_result_access_base : public std::logic_error
 {
 public:
-    explicit bad_result_access(const char* what) : std::logic_error(what) {}
+    explicit bad_result_access_base(const char* what) : std::logic_error(what) {}
 
-    bad_result_access(E error, const char* what)
+    bad_result_access_base(E error, const char* what)
         : std::logic_error(what), m_error(std::move(error)) {}
 
     /// @brief Returns the error that caused this exception, if any.
@@ -72,6 +69,33 @@ public:
 
 private:
     std::optional<E> m_error;
+};
+
+template <typename E>
+class bad_result_access_base<E, false> : public std::logic_error
+{
+public:
+    explicit bad_result_access_base(const char* what) : std::logic_error(what) {}
+};
+/// @endcond
+
+} // namespace detail
+
+/// @brief Exception thrown when accessing a Result in the wrong state.
+///
+/// Thrown by `value()` on an error result, or `error()` on a success result.
+/// When thrown by `value()`, carries a copy of the error that caused the
+/// failure -- mirrors `std::bad_expected_access<E>` (C++23). When thrown by
+/// `error()`, there is no error to report, so `error()` on the exception
+/// itself returns an empty `std::optional`.
+///
+/// If E is not copy-constructible, the exception carries no error and has no
+/// `error()` member.
+template <typename E>
+class bad_result_access : public detail::bad_result_access_base<E>
+{
+public:
+    using detail::bad_result_access_base<E>::bad_result_access_base;
 };
 
 // ============================================================================
@@ -162,25 +186,25 @@ public:
     /// @{
     [[nodiscard]] T& value() &
     {
-        if (!has_value()) { throw bad_result_access<E>(std::get<1>(m_storage).value, "called value() on an error Result"); }
+        if (!has_value()) { throw_value_access(std::get<1>(m_storage).value); }
         return std::get<0>(m_storage).value;
     }
 
     [[nodiscard]] const T& value() const&
     {
-        if (!has_value()) { throw bad_result_access<E>(std::get<1>(m_storage).value, "called value() on an error Result"); }
+        if (!has_value()) { throw_value_access(std::get<1>(m_storage).value); }
         return std::get<0>(m_storage).value;
     }
 
     [[nodiscard]] T&& value() &&
     {
-        if (!has_value()) { throw bad_result_access<E>(std::get<1>(m_storage).value, "called value() on an error Result"); }
+        if (!has_value()) { throw_value_access(std::move(std::get<1>(m_storage).value)); }
         return std::move(std::get<0>(m_storage).value);
     }
 
     [[nodiscard]] const T&& value() const&&
     {
-        if (!has_value()) { throw bad_result_access<E>(std::get<1>(m_storage).value, "called value() on an error Result"); }
+        if (!has_value()) { throw_value_access(std::get<1>(m_storage).value); }
         return std::move(std::get<0>(m_storage).value);
     }
     /// @}
@@ -477,6 +501,14 @@ public:
 
 private:
     Storage m_storage;
+
+    template <typename G>
+    [[noreturn]] static void throw_value_access([[maybe_unused]] G&& error)
+    {
+        constexpr const char* what = "called value() on an error Result";
+        if constexpr (std::is_copy_constructible_v<E>) { throw bad_result_access<E>(std::forward<G>(error), what); }
+        else { throw bad_result_access<E>(what); }
+    }
 
     explicit Result(detail::OkHolder<T> h)  : m_storage(std::move(h)) {}
     explicit Result(detail::ErrHolder<E> h) : m_storage(std::move(h)) {}

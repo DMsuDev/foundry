@@ -6,6 +6,7 @@
 #include "foundry/types/result.h"
 
 #include <gtest/gtest.h>
+#include <memory>
 #include <string>
 
 using foundry::bad_result_access;
@@ -460,4 +461,44 @@ TEST(Result_EnumError, EnumPropagatesThroughTransform)
         .transform([](int n) { return n * 2; });
     EXPECT_TRUE(r.has_error());
     EXPECT_EQ(r.error(), ParseError::Overflow);
+}
+
+// ============================================================================
+// Move-only error types
+// ============================================================================
+
+using MoveOnlyResult = Result<int, std::unique_ptr<int>>;
+
+TEST(ResultTest, ValueWithMoveOnlyErrorOnSuccess)
+{
+    EXPECT_EQ(MoveOnlyResult::ok(7).value(), 7);
+}
+
+TEST(ResultTest, ValueWithMoveOnlyErrorThrows)
+{
+    auto r = MoveOnlyResult::err(std::make_unique<int>(3));
+
+    EXPECT_THROW((void)r.value(), bad_result_access<std::unique_ptr<int>>);
+}
+
+TEST(ResultTest, RvalueTransformWithMoveOnlyError)
+{
+    auto doubled = MoveOnlyResult::ok(2).transform([](int v) { return v * 2; });
+
+    EXPECT_EQ(doubled.value(), 4);
+}
+
+TEST(ResultTest, CopyableErrorStillCarriedInException)
+{
+    auto r = Result<int, std::string>::err("boom");
+
+    try
+    {
+        (void)r.value();
+        FAIL() << "expected bad_result_access<std::string>";
+    }
+    catch (const bad_result_access<std::string>& ex)
+    {
+        EXPECT_EQ(ex.error(), "boom");
+    }
 }
