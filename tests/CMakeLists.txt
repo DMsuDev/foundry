@@ -22,4 +22,14 @@ if(FOUNDRY_CONSUMER_TESTS)
 
   add_subdirectory(cmake_fetch_content)
   add_subdirectory(cmake_add_subdirectory)
+
+  # The package version file is only generated for top-level builds.
+  if(PROJECT_IS_TOP_LEVEL)
+    add_test(NAME cmake_config_version
+      COMMAND "${CMAKE_COMMAND}"
+        "-DCONFIG_VERSION_FILE=${PROJECT_BINARY_DIR}/cmake/FoundryConfigVersion.cmake"
+        "-DCURRENT_VERSION=${PROJECT_VERSION}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_config_version.cmake"
+    )
+  endif()
 endif()
