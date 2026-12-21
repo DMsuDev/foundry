@@ -22,10 +22,11 @@ Built with **C++17** as its baseline standard, Foundry targets **Linux, macOS, W
 
 - **Scope Guard** - Cleanup code guaranteed to run on scope exit, early return, or exception. [`scope_guard_example.cpp`](examples/memory/scope_guard_example.cpp)
 - **Run Once / Run At Exit** - One-shot execution per call site and lambda-based `atexit` registration with LIFO ordering. [`run_once_example.cpp`](examples/memory/run_once_example.cpp)
-- **Flags** - Type-safe bitmask container for `enum class` values with compile-time mixing prevention. [`flags_example.cpp`](examples/types/flags_example.cpp)
+- **Flags** - Type-safe bitmask container for `enum class` values with compile-time mixing prevention. Enums declared inside a namespace also need `FOUNDRY_FLAGS_OPERATORS`. [`flags_example.cpp`](examples/types/flags_example.cpp)
 - **Result** - Exceptionless, type-safe `Result<T, E>` monad for flexible error handling and chaining. [`result_example.cpp`](examples/types/result_example.cpp)
 - **Semantic Version** - Lightweight parser and representation for Semantic Versioning. [`semver_example.cpp`](examples/types/semver_example.cpp)
 - **Platform Paths** - Runtime resolution of working directory, executable path, and temp directory as `std::filesystem::path`. [`paths_example.cpp`](examples/platform/paths_example.cpp)
+- **Version** - Foundry's own version as `foundry::version::current`, plus the `FOUNDRY_VERSION_MAJOR`, `FOUNDRY_VERSION_MINOR`, `FOUNDRY_VERSION_PATCH` and `FOUNDRY_VERSION_STRING` macros for preprocessor checks. Include `foundry/version.h`.
 
 ## CMake Integration
 
