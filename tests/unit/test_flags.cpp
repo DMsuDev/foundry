@@ -305,8 +305,10 @@ TEST_F(FlagsTest, OperatorXorAssign)
 TEST_F(FlagsTest, FreeFunctionEnumOpEnum)
 {
     auto orResult  = Perm::Read | Perm::Write;
+    // NOLINTBEGIN(misc-redundant-expression): reflexivity is what is under test
     auto andResult = Perm::Read & Perm::Read;
     auto xorResult = Perm::Read ^ Perm::Read;
+    // NOLINTEND(misc-redundant-expression)
 
     static_assert(std::is_same_v<decltype(orResult),  Flags<Perm>>);
     static_assert(std::is_same_v<decltype(andResult), Flags<Perm>>);
@@ -422,4 +424,91 @@ TEST(BitmaskTest, FoundryBit64)
     EXPECT_EQ(FOUNDRY_BIT64(1),  1ull << 1);
     EXPECT_EQ(FOUNDRY_BIT64(32), 1ull << 32);
     EXPECT_EQ(FOUNDRY_BIT64(63), 1ull << 63);
+}
+
+// =============================================================================
+// Enums inside a namespace
+// =============================================================================
+
+namespace flags_ns_test {
+enum class Perm : unsigned { Read = FOUNDRY_BIT(0), Write = FOUNDRY_BIT(1) };
+struct Other {};
+inline Other operator|(Other, Other) { return {}; }   // hides the global templates
+FOUNDRY_ENABLE_FLAGS(Perm)
+inline foundry::types::Flags<Perm> combine() { return Perm::Read | Perm::Write; }
+} // namespace flags_ns_test
+
+namespace {
+enum class Hidden : unsigned { A = FOUNDRY_BIT(0), B = FOUNDRY_BIT(1) };
+FOUNDRY_ENABLE_FLAGS(Hidden)   // must not warn about unused internal functions
+} // namespace
+
+enum class Global : unsigned { A = FOUNDRY_BIT(0), B = FOUNDRY_BIT(1) };
+FOUNDRY_ENABLE_FLAGS(Global)
+
+TEST(FlagsNamespaceTest, EnableFlagsInAnonymousAndGlobalNamespace)
+{
+    EXPECT_EQ((Hidden::A | Hidden::B).bits(), 3u);
+    EXPECT_EQ((Global::A | Global::B).bits(), 3u);
+    EXPECT_TRUE((~Global::A).has(Global::B));
+}
+
+TEST(FlagsNamespaceTest, OperatorsFoundInsideEnumNamespace)
+{
+    using flags_ns_test::Perm;
+
+    EXPECT_EQ(flags_ns_test::combine().bits(), 3u);
+    EXPECT_TRUE((Perm::Read & Perm::Write).none());
+    EXPECT_EQ((Perm::Read ^ Perm::Write).bits(), 3u);
+    EXPECT_TRUE((~Perm::Read).has(Perm::Write));
+    EXPECT_EQ((Perm::Read | flags_ns_test::combine()).bits(), 3u);
+}
+
+TEST(FlagsNamespaceTest, NamespacedOperatorsNotAmbiguousFromGlobalScope)
+{
+    EXPECT_EQ((flags_ns_test::Perm::Read | flags_ns_test::Perm::Write).bits(), 3u);
+}
+
+// =============================================================================
+// Small underlying types
+// =============================================================================
+
+enum class Small : std::uint8_t { A = 1, B = 2 };
+FOUNDRY_DECLARE_FLAGS(Small)
+
+TEST(FlagsSmallTest, SmallUnderlyingType)
+{
+    using Set = foundry::types::Flags<Small>;
+
+    EXPECT_EQ((~Set(Small::A)).bits(), 0xFE);
+    EXPECT_EQ((Small::A | Small::B).bits(), 3);
+    EXPECT_EQ((Small::A & Small::B).bits(), 0);
+    EXPECT_EQ((Small::A ^ Small::B).bits(), 3);
+
+    Set f;
+    f |= Small::A;
+    f &= Small::A | Small::B;
+    f ^= Small::B;
+    f.set(Small::A);
+    f.set(Set(Small::A));
+    f.unset(Small::A);
+    f.unset(Set(Small::B));
+    f.toggle(Small::A);
+    f.toggle(Set(Small::B));
+
+    EXPECT_EQ(f.bits(), 3);
+}
+
+namespace flags_other_ns {
+struct Widget {};
+inline Widget operator|(Widget, Widget) { return {}; }   // hides the global templates here
+inline unsigned combine_elsewhere()
+{
+    return (flags_ns_test::Perm::Read | flags_ns_test::Perm::Write).bits();
+}
+} // namespace flags_other_ns
+
+TEST(FlagsNamespaceTest, OperatorsFoundFromAnotherNamespace)
+{
+    EXPECT_EQ(flags_other_ns::combine_elsewhere(), 3u);
 }

@@ -17,8 +17,8 @@ using foundry::types::Result;
 
 struct Config
 {
-    explicit Config(std::string path, int timeout)
-        : path(std::move(path)), timeout(timeout) {}
+    explicit Config(std::string config_path, int config_timeout)
+        : path(std::move(config_path)), timeout(config_timeout) {}
     Config() = delete;
 
     std::string path;
@@ -219,7 +219,7 @@ static void Demo_Inspection()
 // ============================================================================
 
 // Demonstrates that accessing the wrong side of a Result throws
-// foundry::bad_result_access, catchable like any standard exception.
+// foundry::types::bad_result_access, catchable like any standard exception.
 static void Demo_BadResultAccess()
 {
     std::cout << "\n--- Demo 6: bad_result_access ---\n";
@@ -230,9 +230,9 @@ static void Demo_BadResultAccess()
     {
         [[maybe_unused]] const int n = err.value();
     }
-    catch (const foundry::bad_result_access<std::string>& e)
+    catch (const foundry::types::bad_result_access<std::string>& e)
     {
-        std::cout << "Caught foundry::bad_result_access: " << e.what() << "\n";
+        std::cout << "Caught foundry::types::bad_result_access: " << e.what() << "\n";
         if (e.error()) { std::cout << "Carried error: " << *e.error() << "\n"; }
     }
 }

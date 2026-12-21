@@ -32,13 +32,22 @@ concurrency:
 
 jobs:
   build:
-    name: "${{ matrix.os }}"
+    name: "${{ matrix.os }} (C++${{ matrix.cxx_standard }}, shared ${{ matrix.shared }})"
     runs-on: ${{ matrix.os }}
 
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-latest, macos-latest]
+        cxx_standard: [17]
+        shared: ["OFF"]
+        include:
+          - os: ubuntu-24.04
+            cxx_standard: 20
+            shared: "OFF"
+          - os: windows-latest
+            cxx_standard: 17
+            shared: "ON"
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,9 +58,12 @@ jobs:
         run: |
           cmake -B build \
             -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }} \
+            -DBUILD_SHARED_LIBS=${{ matrix.shared }} \
             -DFOUNDRY_BUILD_TESTS=ON \
             -DFOUNDRY_BUILD_EXAMPLES=ON \
             -DFOUNDRY_BUILD_WARNINGS=ON \
+            -DFOUNDRY_WARNINGS_AS_ERRORS=ON \
             -DFOUNDRY_CONSUMER_TESTS=ON \
             -DFOUNDRY_CONSUMER_TESTS_CLEANUP=ON
 
@@ -60,9 +72,12 @@ jobs:
         shell: pwsh
         run: |
           cmake -B build `
+            -DCMAKE_CXX_STANDARD=${{ matrix.cxx_standard }} `
+            -DBUILD_SHARED_LIBS=${{ matrix.shared }} `
             -DFOUNDRY_BUILD_TESTS=ON `
             -DFOUNDRY_BUILD_EXAMPLES=ON `
             -DFOUNDRY_BUILD_WARNINGS=ON `
+            -DFOUNDRY_WARNINGS_AS_ERRORS=ON `
             -DFOUNDRY_CONSUMER_TESTS=ON `
             -DFOUNDRY_CONSUMER_TESTS_CLEANUP=ON
 
@@ -98,3 +113,45 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure --parallel
+
+  sanitizers:
+    name: "Sanitizers (ASan + UBSan)"
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configure
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DFOUNDRY_BUILD_TESTS=ON \
+            -DFOUNDRY_BUILD_WARNINGS=ON \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all" \
+            -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --parallel
+
+  clang-tidy:
+    name: "clang-tidy"
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configure
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DFOUNDRY_BUILD_TESTS=ON \
+            -DFOUNDRY_BUILD_EXAMPLES=ON
+
+      - name: Analyze
+        run: clang-tidy -p build --quiet $(git ls-files 'src/*.cpp' 'tests/unit/*.cpp' 'examples/*.cpp')

@@ -16,7 +16,12 @@ if(NOT DEFINED FOUNDRY_SOURCE_DIR)
   message(FATAL_ERROR "FOUNDRY_SOURCE_DIR must be provided (path to the Foundry source root).")
 endif()
 
+# Foundry must not change the build type the consumer chose (or left empty).
+set(_consumer_build_type "${CMAKE_BUILD_TYPE}")
 add_subdirectory("${FOUNDRY_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/foundry_vendored")
+if(NOT "${CMAKE_BUILD_TYPE}" STREQUAL "${_consumer_build_type}")
+  message(FATAL_ERROR "Foundry changed the consumer's CMAKE_BUILD_TYPE")
+endif()
 
 add_executable(foundry_smoke main.cpp)
 

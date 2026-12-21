@@ -36,7 +36,7 @@ enum class Permission : std::uint32_t {
     Execute = FOUNDRY_BIT(2), // Equivalent to: 1u << 2
 };
 
-FOUNDRY_DECLARE_FLAGS(Permission)
+FOUNDRY_ENABLE_FLAGS(Permission)
 
 // =============================================================================
 // Example enum: large flag set (64-bit)
@@ -59,7 +59,18 @@ enum class FeatureFlag : std::uint64_t {
     DebugUI     = FOUNDRY_BIT64(63),
 };
 
-FOUNDRY_DECLARE_FLAGS(FeatureFlag)
+FOUNDRY_ENABLE_FLAGS(FeatureFlag)
+
+// The same macro works for an enum inside a namespace.
+namespace render
+{
+    enum class Pass : std::uint32_t
+    {
+        Color = FOUNDRY_BIT(0),
+        Depth = FOUNDRY_BIT(1)
+    };
+    FOUNDRY_ENABLE_FLAGS(Pass)
+} // namespace render
 
 // =============================================================================
 // Helpers
@@ -192,6 +203,14 @@ int main()
 
     Flags<Permission> raw = Permission::Read | Permission::Execute;
     std::cout << "  raw bits: 0x" << std::hex << raw.bits() << std::dec << '\n';
+
+    // -------------------------------------------------------------------------
+    // 10. Enum inside a namespace
+    // -------------------------------------------------------------------------
+    std::cout << "\n--- Demo 10: namespaced enum ---\n";
+
+    Flags<render::Pass> passes = render::Pass::Color | render::Pass::Depth;
+    std::cout << "  Depth pass: " << (passes.has(render::Pass::Depth) ? "on" : "off") << '\n';
 
     return 0;
 }

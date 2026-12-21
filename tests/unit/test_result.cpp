@@ -6,9 +6,10 @@
 #include "foundry/types/result.h"
 
 #include <gtest/gtest.h>
+#include <memory>
 #include <string>
 
-using foundry::bad_result_access;
+using foundry::types::bad_result_access;
 using foundry::types::Result;
 
 // ============================================================================
@@ -25,8 +26,8 @@ struct NoDef
 
 struct Config
 {
-    explicit Config(std::string path, int timeout)
-        : path(std::move(path)), timeout(timeout) {}
+    explicit Config(std::string config_path, int config_timeout)
+        : path(std::move(config_path)), timeout(config_timeout) {}
     Config() = delete;
 
     std::string path;
@@ -214,7 +215,7 @@ TEST(Result_Transform, TransformChangesType)
 TEST(Result_Transform, TransformRvalue)
 {
     auto r = Result<std::string, int>::ok("hello");
-    const auto r2 = std::move(r).transform([](std::string s) { return s.size(); });
+    const auto r2 = std::move(r).transform([](const std::string& s) { return s.size(); });
     EXPECT_EQ(*r2, 5u);
 }
 
@@ -461,3 +462,60 @@ TEST(Result_EnumError, EnumPropagatesThroughTransform)
     EXPECT_TRUE(r.has_error());
     EXPECT_EQ(r.error(), ParseError::Overflow);
 }
+
+// ============================================================================
+// Move-only error types
+// ============================================================================
+
+using MoveOnlyResult = Result<int, std::unique_ptr<int>>;
+
+TEST(ResultTest, ValueWithMoveOnlyErrorOnSuccess)
+{
+    EXPECT_EQ(MoveOnlyResult::ok(7).value(), 7);
+}
+
+TEST(ResultTest, ValueWithMoveOnlyErrorThrows)
+{
+    auto r = MoveOnlyResult::err(std::make_unique<int>(3));
+
+    EXPECT_THROW((void)r.value(), bad_result_access<std::unique_ptr<int>>);
+}
+
+TEST(ResultTest, RvalueTransformWithMoveOnlyError)
+{
+    auto doubled = MoveOnlyResult::ok(2).transform([](int v) { return v * 2; });
+
+    EXPECT_EQ(doubled.value(), 4);
+}
+
+// ============================================================================
+// bad_result_access namespace
+// ============================================================================
+
+TEST(ResultTest, BadResultAccessInTypesNamespace)
+{
+    auto r = Result<int, std::string>::err("x");
+
+    EXPECT_THROW((void)r.value(), foundry::types::bad_result_access<std::string>);
+}
+
+#if defined(_MSC_VER) && !defined(__clang__)
+    #pragma warning(push)
+    #pragma warning(disable : 4996)
+#else
+    #pragma GCC diagnostic push
+    #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+
+TEST(ResultTest, DeprecatedAliasStillCatches)
+{
+    auto r = Result<int, std::string>::err("x");
+
+    EXPECT_THROW((void)r.value(), foundry::bad_result_access<std::string>);
+}
+
+#if defined(_MSC_VER) && !defined(__clang__)
+    #pragma warning(pop)
+#else
+    #pragma GCC diagnostic pop
+#endif

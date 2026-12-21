@@ -27,9 +27,9 @@ std::string unique_suffix()
 {
     static int counter = 0;
 #if defined(_WIN32)
-    const int pid = _getpid();
+    const auto pid = _getpid();
 #else
-    const int pid = static_cast<int>(getpid());
+    const auto pid = getpid();
 #endif
     return std::to_string(pid) + "_" + std::to_string(++counter);
 }

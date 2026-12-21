@@ -20,12 +20,14 @@ namespace foundry::memory {
 // ============================================================================
 
 /**
- * @brief Executes a callable exactly once at the call site.
+ * @brief Executes a callable once at the call site; retries if it throws.
  *
  * The one-shot guarantee comes from the @c static storage of the variable
  * declared by @c FOUNDRY_RUN_ONCE; not from this class itself.
  *
  * Thread-safe: C++11 guarantees that static local initialization is atomic.
+ * If the callable exits with an exception, the initialization did not happen and
+ * the next call runs it again.
  *
  * @tparam F Callable type with signature void().
  *
@@ -40,6 +42,7 @@ public:
     );
 
     /// @brief Executes @p f immediately upon construction.
+    // NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved): forwarded below
     explicit RunOnce(F&& f) {
         std::forward<F>(f)();
     }
@@ -77,8 +80,10 @@ public:
     );
 
     /// @brief Stores @p f; it will be invoked in the destructor.
-    explicit RunAtExit(F&& f)
-        : m_f(std::forward<F>(f))
+    template <typename G, std::enable_if_t<!std::is_same_v<std::decay_t<G>, RunAtExit> &&
+                                           std::is_constructible_v<F, G&&>, int> = 0>
+    explicit RunAtExit(G&& f)
+        : m_f(std::forward<G>(f))
     {}
 
     /// @brief Invokes the stored callable during program shutdown.
@@ -98,6 +103,10 @@ public:
 private:
     F m_f;
 };
+
+// Keeps `RunAtExit guard(lambda)` deducing F, which the constructor template alone cannot do.
+template <typename F>
+RunAtExit(F) -> RunAtExit<F>;
 
 namespace detail {
 
@@ -137,6 +146,8 @@ namespace detail {
  * @def FOUNDRY_RUN_ONCE
  * @brief Executes a block only the first time this line is reached at runtime.
  *
+ * If the block exits with an exception, it runs again on the next call.
+ *
  * @code{.cpp}
  * void init_subsystem() {
  *     FOUNDRY_RUN_ONCE {
@@ -158,6 +169,10 @@ namespace detail {
  *
  * @warning Always capture by value inside the block. References to local
  *          variables will be dangling at shutdown time.
+ *
+ * @warning Do not use @c this or members inside the block. @c [=] captures
+ *          @c this implicitly, the object is likely destroyed by the time the
+ *          block runs, and C++20 compilers warn about that capture.
  *
  * @code{.cpp}
  * void setup_logging() {

@@ -36,3 +36,21 @@ set_tests_properties(cmake_add_subdirectory PROPERTIES
   FIXTURES_REQUIRED "cmake_add_subdirectory_fixture"
   LABELS            "foundry;install;environment_dependent"
 )
+
+# ------------------------------------------------------------------------------
+# Configure only, with no build type: single-config generators leave it empty and
+# Foundry must keep it that way.
+if(NOT CMAKE_CONFIGURATION_TYPES)
+  add_test(NAME cmake_add_subdirectory_no_build_type
+    COMMAND "${CMAKE_COMMAND}"
+      -S "${CMAKE_CURRENT_SOURCE_DIR}/project"
+      -B "${cmake_add_subdirectory_binary_dir}/no_build_type"
+      -G "${CMAKE_GENERATOR}"
+      "-DFOUNDRY_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
+      "-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
+  )
+  set_tests_properties(cmake_add_subdirectory_no_build_type PROPERTIES
+    FIXTURES_REQUIRED "cmake_add_subdirectory_fixture"
+    LABELS            "foundry;install;environment_dependent"
+  )
+endif()

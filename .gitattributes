@@ -41,7 +41,6 @@ CMakeLists.txt text eol=lf
 
 # Pre-commit & Git config
 .pre-commit-config.yaml text eol=lf
-.clang-format           text eol=lf
 .clang-tidy             text eol=lf
 .editorconfig           text eol=lf
 
@@ -118,7 +117,6 @@ assets/** binary
 .gitleaksignore         export-ignore
 
 # Code formatting & linting configs (users can have their own)
-.clang-format           export-ignore
 .clang-tidy             export-ignore
 
 # Development tools & scripts

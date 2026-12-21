@@ -4,8 +4,7 @@
 #
 # Setup:
 #   pip install --user pre-commit
-#   pre-commit install            # installs the git hook (pre-commit)
-#   pre-commit install --hook-type commit-msg  # installs commit-msg hook
+#   pre-commit install            # installs the pre-commit and commit-msg hooks
 #
 # Run manually:
 #   pre-commit run --all-files    # run every hook on all tracked files
@@ -17,6 +16,12 @@
 # Notes:
 # - Some hooks only run manually (e.g. gitleaks) to avoid slowing down the pre-commit hook.
 # =============================================================================
+
+# Stop at the first failing hook and install both git hooks with one command.
+fail_fast: true
+minimum_pre_commit_version: "3.2.0"
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 
 default_language_version:
   python: python3
@@ -74,12 +79,9 @@ repos:
       - id: check-yaml
         args: [--unsafe] # allow custom YAML tags
 
-      # Validate JSON syntax (vcpkg.json, CMakePresets.json, …)
+      # Validate JSON syntax
       - id: check-json
         exclude: ^CMakePresets\.json$
-
-      # Validate XML syntax
-      - id: check-xml
 
       # Detect leftover Git merge conflict markers
       - id: check-merge-conflict
@@ -94,11 +96,10 @@ repos:
       # Strip UTF-8 BOM (MSVC sometimes adds it; breaks on Linux)
       - id: fix-byte-order-marker
 
-      # Normalise line endings (LF everywhere; CRLF only in .bat files)
+      # Normalise line endings (LF everywhere; CRLF kept per .gitattributes)
       - id: mixed-line-ending
         args: [--fix=lf]
-        exclude: \.bat$      # .bat files MUST keep CRLF
-        always_run: true
+        exclude: \.(bat|cmd|ps1)$
 
       # Catch files that look like private keys
       - id: detect-private-key
@@ -124,7 +125,7 @@ repos:
         files: ^\.github/workflows/.*\.ya?ml$
         args:
           - --formatter
-          - indent=2,include_document_start=false,retain_line_breaks=true
+          - indent=2,include_document_start=false,retain_line_breaks=true,line_ending=lf
 
   - repo: https://github.com/codespell-project/codespell
     rev: v2.4.3

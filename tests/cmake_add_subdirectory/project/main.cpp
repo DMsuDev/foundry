@@ -3,8 +3,11 @@
 //  See LICENSE file in the project root for full license text.
 // -----------------------------------------------------------------------------
 
-#include <foundry/memory/scope_guard.h>
+#include <foundry/foundry.h>
 #include <iostream>
+
+enum class Smoke : unsigned { A = 1, B = 2 };
+FOUNDRY_DECLARE_FLAGS(Smoke)
 
 int main()
 {
@@ -13,5 +16,9 @@ int main()
             std::cout << "Scope exited" << std::endl;
         };
     } // <-- End of scope guard example
-    return 0;
+
+    const bool ok = foundry::types::Result<int, int>::ok(1).value() == 1
+        && (Smoke::A | Smoke::B).bits() == 3u
+        && !foundry::version::current.core_string().empty();
+    return ok ? 0 : 1;
 }

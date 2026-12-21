@@ -60,10 +60,17 @@ configure_package_config_file(
   INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/Foundry"
 )
 
+# Under 0.x a minor release may break the API.
+if(PROJECT_VERSION_MAJOR EQUAL 0)
+  set(_foundry_compatibility SameMinorVersion)
+else()
+  set(_foundry_compatibility SameMajorVersion)
+endif()
+
 write_basic_package_version_file(
   "${PROJECT_BINARY_DIR}/cmake/FoundryConfigVersion.cmake"
   VERSION       ${PROJECT_VERSION}
-  COMPATIBILITY SameMajorVersion
+  COMPATIBILITY ${_foundry_compatibility}
 )
 
 install(

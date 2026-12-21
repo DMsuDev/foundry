@@ -60,6 +60,7 @@ TEST(ScopeGuardTest, MoveConstructorTransfersOwnership)
         auto moved_guard = std::move(original_guard);
 
         // Original guard should now be disarmed
+        // NOLINTNEXTLINE(bugprone-use-after-move): the moved-from state is under test
         EXPECT_TRUE(original_guard.is_dismissed());
         EXPECT_FALSE(moved_guard.is_dismissed());
     }
@@ -78,6 +79,7 @@ TEST(ScopeGuardTest, MoveAssignmentTransfersOwnership)
         // Assigning guard1 into guard2 transfers ownership
         auto guard2 = std::move(guard1);
 
+        // NOLINTNEXTLINE(bugprone-use-after-move): the moved-from state is under test
         EXPECT_TRUE(guard1.is_dismissed());
         EXPECT_FALSE(guard2.is_dismissed());
     }
@@ -152,4 +154,76 @@ TEST(ScopeGuardTest, MacroOnScopeExitNamed)
     }
 
     EXPECT_FALSE(executed);
+}
+
+// ============================================================================
+// Lvalue callables
+// ============================================================================
+
+namespace {
+int g_free_calls = 0;
+void free_cleanup() { ++g_free_calls; }
+} // namespace
+
+TEST(ScopeGuardTest, AcceptsLvalueLambda)
+{
+    int n = 0;
+    auto cleanup = [&] { ++n; };
+
+    {
+        auto guard = foundry::memory::make_scope_guard(cleanup);
+    }
+
+    EXPECT_EQ(n, 1);
+}
+
+TEST(ScopeGuardTest, AcceptsConstFunctionObject)
+{
+    struct Inc {
+        int* n;
+        void operator()() const { ++*n; }
+    };
+
+    int n = 0;
+    const Inc inc{&n};
+
+    {
+        auto guard = foundry::memory::make_scope_guard(inc);
+    }
+
+    EXPECT_EQ(n, 1);
+}
+
+TEST(ScopeGuardTest, AcceptsFunctionName)
+{
+    g_free_calls = 0;
+
+    {
+        auto guard = foundry::memory::make_scope_guard(free_cleanup);
+    }
+
+    EXPECT_EQ(g_free_calls, 1);
+}
+
+TEST(ScopeGuardTest, DeducesTemplateArgument)
+{
+    int n = 0;
+
+    {
+        foundry::memory::ScopeGuard guard([&] { ++n; });
+    }
+
+    EXPECT_EQ(n, 1);
+}
+
+#define FOUNDRY_TEST_TWO_GUARDS(n) FOUNDRY_SCOPE_EXIT { ++(n); }; FOUNDRY_SCOPE_EXIT { ++(n); };
+
+TEST(ScopeGuardTest, TwoGuardsOnOneLine)
+{
+    int n = 0;
+    {
+        FOUNDRY_TEST_TWO_GUARDS(n)
+    }
+
+    EXPECT_EQ(n, 2);
 }

@@ -8,6 +8,7 @@
 #include <gtest/gtest.h>
 
 #include <atomic>
+#include <stdexcept>
 #include <thread>
 #include <vector>
 
@@ -184,4 +185,40 @@ TEST(RunAtExit, MacroDoesNotExecuteImmediately)
     }
 
     EXPECT_TRUE(fired);  // fired on local destruction (scope exit here)
+}
+
+// ============================================================================
+// RunAtExit with lvalue callables
+// ============================================================================
+
+TEST(RunAtExitTest, AcceptsLvalueCallable)
+{
+    int n = 0;
+    auto cleanup = [&] { ++n; };
+
+    {
+        foundry::memory::RunAtExit<decltype(cleanup)> runner(cleanup);
+    }
+
+    EXPECT_EQ(n, 1);
+}
+
+// ============================================================================
+// RunOnce with a throwing block
+// ============================================================================
+
+TEST(RunOnceTest, RunsAgainIfBlockThrows)
+{
+    int calls = 0;
+    auto invoke = [&] {
+        FOUNDRY_RUN_ONCE {
+            if (++calls == 1) throw std::runtime_error("first call");
+        };
+    };
+
+    EXPECT_THROW(invoke(), std::runtime_error);
+    invoke();
+    invoke();
+
+    EXPECT_EQ(calls, 2);
 }

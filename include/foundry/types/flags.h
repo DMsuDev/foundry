@@ -27,7 +27,7 @@ namespace foundry::types {
  * on `E` is intentionally not supported; all manipulation goes through
  * `Flags<E>`.
  *
- * The enum must be opted-in via @ref FOUNDRY_DECLARE_FLAGS before use. All
+ * The enum must be opted-in via @ref FOUNDRY_ENABLE_FLAGS before use. All
  * query and mutation methods accept both `E` (single enumerator) and `Flags<E>`
  * (combined mask), so callers never need to construct a `Flags<E>` explicitly
  * just to test or set a single bit.
@@ -36,9 +36,9 @@ namespace foundry::types {
  *          no corresponding enumerator. Prefer explicit @ref unset() in
  *          high-level code where only defined bits should be affected.
  *
- * @tparam E A scoped enum type opted-in via @ref FOUNDRY_DECLARE_FLAGS.
+ * @tparam E A scoped enum type opted-in via @ref FOUNDRY_ENABLE_FLAGS.
  *
- * @see FOUNDRY_DECLARE_FLAGS
+ * @see FOUNDRY_ENABLE_FLAGS
  * @see FOUNDRY_BIT
  * @see FOUNDRY_BIT64
  */
@@ -50,7 +50,7 @@ class Flags {
     );
     static_assert(
         ::foundry::types::detail::enable_flags_v<E>,
-        "foundry::Flags<E>: E must be declared with FOUNDRY_DECLARE_FLAGS(E)."
+        "foundry::Flags<E>: E must be enabled with FOUNDRY_ENABLE_FLAGS(E)."
     );
 
 public:
@@ -73,22 +73,22 @@ public:
     // Bitwise assignment operators
     // -------------------------------------------------------------------------
 
-    constexpr Flags& operator|=(Flags other) noexcept { m_bits |= other.m_bits; return *this; }
-    constexpr Flags& operator&=(Flags other) noexcept { m_bits &= other.m_bits; return *this; }
-    constexpr Flags& operator^=(Flags other) noexcept { m_bits ^= other.m_bits; return *this; }
+    constexpr Flags& operator|=(Flags other) noexcept { m_bits = static_cast<underlying_type>(m_bits | other.m_bits); return *this; }
+    constexpr Flags& operator&=(Flags other) noexcept { m_bits = static_cast<underlying_type>(m_bits & other.m_bits); return *this; }
+    constexpr Flags& operator^=(Flags other) noexcept { m_bits = static_cast<underlying_type>(m_bits ^ other.m_bits); return *this; }
 
     // -------------------------------------------------------------------------
     // Bitwise operators
     // -------------------------------------------------------------------------
 
-    [[nodiscard]] constexpr Flags operator|(Flags other) const noexcept { return Flags(m_bits | other.m_bits); }
-    [[nodiscard]] constexpr Flags operator&(Flags other) const noexcept { return Flags(m_bits & other.m_bits); }
-    [[nodiscard]] constexpr Flags operator^(Flags other) const noexcept { return Flags(m_bits ^ other.m_bits); }
+    [[nodiscard]] constexpr Flags operator|(Flags other) const noexcept { return Flags(static_cast<underlying_type>(m_bits | other.m_bits)); }
+    [[nodiscard]] constexpr Flags operator&(Flags other) const noexcept { return Flags(static_cast<underlying_type>(m_bits & other.m_bits)); }
+    [[nodiscard]] constexpr Flags operator^(Flags other) const noexcept { return Flags(static_cast<underlying_type>(m_bits ^ other.m_bits)); }
 
     /// @brief Returns the bitwise complement of this flag set.
     /// @warning Inverts all bits in the underlying integer, including those
     ///          with no corresponding enumerator. See class-level warning.
-    [[nodiscard]] constexpr Flags operator~() const noexcept { return Flags(~m_bits); }
+    [[nodiscard]] constexpr Flags operator~() const noexcept { return Flags(static_cast<underlying_type>(~m_bits)); }
 
     // -------------------------------------------------------------------------
     // Comparison
@@ -123,22 +123,22 @@ public:
     // -------------------------------------------------------------------------
 
     /// @brief Sets the single enumerator @p flag.
-    constexpr void set(E flag) noexcept    { m_bits |=  static_cast<underlying_type>(flag); }
+    constexpr void set(E flag) noexcept    { *this |= flag; }
 
     /// @brief Sets all bits in @p flags.
-    constexpr void set(Flags flags) noexcept   { m_bits |=  flags.m_bits; }
+    constexpr void set(Flags flags) noexcept   { *this |= flags; }
 
     /// @brief Clears the single enumerator @p flag.
-    constexpr void unset(E flag) noexcept  { m_bits &= ~static_cast<underlying_type>(flag); }
+    constexpr void unset(E flag) noexcept  { unset(Flags(flag)); }
 
     /// @brief Clears all bits in @p flags.
-    constexpr void unset(Flags flags) noexcept { m_bits &= ~flags.m_bits; }
+    constexpr void unset(Flags flags) noexcept { m_bits = static_cast<underlying_type>(m_bits & ~flags.m_bits); }
 
     /// @brief Toggles the single enumerator @p flag.
-    constexpr void toggle(E flag) noexcept  { m_bits ^=  static_cast<underlying_type>(flag); }
+    constexpr void toggle(E flag) noexcept  { *this ^= flag; }
 
     /// @brief Toggles all bits in @p flags.
-    constexpr void toggle(Flags flags) noexcept { m_bits ^= flags.m_bits; }
+    constexpr void toggle(Flags flags) noexcept { *this ^= flags; }
 
     /// @brief Clears all bits.
     constexpr void clear() noexcept { m_bits = 0; }
@@ -216,7 +216,9 @@ template <typename E, typename = std::enable_if_t<::foundry::types::detail::enab
  * @def FOUNDRY_DECLARE_FLAGS(E)
  * @brief Opts a scoped enum into the @ref foundry::types::Flags system.
  *
- * Must be placed at namespace scope, outside the enum definition. Specializes
+ * Must be placed at global namespace scope, with the fully qualified enum name.
+ * Kept for compatibility; prefer @ref FOUNDRY_ENABLE_FLAGS, which also works for
+ * enums inside a namespace that has other operators. Specializes
  * the internal @ref foundry::types::detail::enable_flags trait so that
  * `Flags<E>` compiles and all bitwise free functions are enabled via SFINAE.
  *
@@ -230,4 +232,45 @@ template <typename E, typename = std::enable_if_t<::foundry::types::detail::enab
     namespace foundry::types::detail {                    \
         template <>                                       \
         struct enable_flags<E> : std::true_type {};       \
+    }
+
+// ============================================================================
+// FOUNDRY_ENABLE_FLAGS
+// ============================================================================
+
+/**
+ * @def FOUNDRY_ENABLE_FLAGS(E)
+ * @brief Enables @ref foundry::types::Flags for @p E. Recommended form.
+ *
+ * Place it right after the enum, in the same namespace (global or not). It
+ * declares the bitwise operators there, so they are found wherever the enum is
+ * used, even when other `operator|` overloads are visible. It does not work for
+ * an enum declared inside a class.
+ *
+ * @code{.cpp}
+ * namespace app {
+ *     enum class Mode : unsigned { A = 1, B = 2 };
+ *     FOUNDRY_ENABLE_FLAGS(Mode)
+ * }
+ * @endcode
+ *
+ * @param E Scoped enum type, named as seen from the current namespace.
+ */
+#define FOUNDRY_ENABLE_FLAGS(E)                                                                     \
+    [[maybe_unused]] constexpr bool foundry_flags_enabled(E) noexcept { return true; }              \
+    FOUNDRY_DETAIL_FLAGS_BINARY_OPERATOR(E, |)                                                      \
+    FOUNDRY_DETAIL_FLAGS_BINARY_OPERATOR(E, &)                                                      \
+    FOUNDRY_DETAIL_FLAGS_BINARY_OPERATOR(E, ^)                                                      \
+    [[nodiscard, maybe_unused]] constexpr ::foundry::types::Flags<E> operator~(E value) noexcept {  \
+        return ~::foundry::types::Flags<E>(value);                                                  \
+    }
+
+#define FOUNDRY_DETAIL_FLAGS_BINARY_OPERATOR(E, op)                                                 \
+    [[nodiscard, maybe_unused]] constexpr ::foundry::types::Flags<E> operator op(                   \
+        E lhs, E rhs) noexcept {                                                                    \
+        return ::foundry::types::Flags<E>(lhs) op ::foundry::types::Flags<E>(rhs);                  \
+    }                                                                                               \
+    [[nodiscard, maybe_unused]] constexpr ::foundry::types::Flags<E> operator op(                   \
+        E lhs, ::foundry::types::Flags<E> rhs) noexcept {                                           \
+        return ::foundry::types::Flags<E>(lhs) op rhs;                                              \
     }
