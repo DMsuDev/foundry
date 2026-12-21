@@ -27,7 +27,7 @@ endfunction()
 # ------------------------------------------------------------------------------
 # foundry_configure_cmake()
 #
-# Applies global CMake settings: RPATH for shared builds, default build type.
+# Applies CMake settings: RPATH for shared builds, default build type (top level only).
 # Call once from the root CMakeLists.txt before defining any target.
 # ------------------------------------------------------------------------------
 
@@ -42,12 +42,12 @@ function(foundry_configure_cmake)
       set(CMAKE_BUILD_RPATH   "$ORIGIN" PARENT_SCOPE)
     endif()
 
-    set(CMAKE_POSITION_INDEPENDENT_CODE ON CACHE BOOL "Enable position independent code for all targets" FORCE)
     set(CMAKE_INSTALL_RPATH_USE_LINK_PATH ON PARENT_SCOPE)
   endif()
 
-  # Set default build type for single-config generators
-  if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  # Set default build type for single-config generators. Only for Foundry's own
+  # build: as a subproject the choice belongs to the consumer.
+  if(PROJECT_IS_TOP_LEVEL AND NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Build configuration." FORCE)
     set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "RelWithDebInfo" "MinSizeRel")
   endif()
