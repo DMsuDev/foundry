@@ -37,8 +37,10 @@ public:
     );
 
     /// @brief Constructs a guard that will invoke @p f on scope exit.
-    explicit ScopeGuard(F&& f)
-        : m_f(std::forward<F>(f))
+    template <typename G, std::enable_if_t<!std::is_same_v<std::decay_t<G>, ScopeGuard> &&
+                                           std::is_constructible_v<F, G&&>, int> = 0>
+    explicit ScopeGuard(G&& f)
+        : m_f(std::forward<G>(f))
         , m_dismissed(false)
     {}
 
@@ -75,6 +77,10 @@ private:
     F    m_f;
     bool m_dismissed;
 };
+
+// Keeps `ScopeGuard guard(lambda)` deducing F, which the constructor template alone cannot do.
+template <typename F>
+ScopeGuard(F) -> ScopeGuard<F>;
 
 /**
  * @brief Helper factory to construct a ScopeGuard without specifying type template arguments.

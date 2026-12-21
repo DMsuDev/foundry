@@ -185,3 +185,19 @@ TEST(RunAtExit, MacroDoesNotExecuteImmediately)
 
     EXPECT_TRUE(fired);  // fired on local destruction (scope exit here)
 }
+
+// ============================================================================
+// RunAtExit with lvalue callables
+// ============================================================================
+
+TEST(RunAtExitTest, AcceptsLvalueCallable)
+{
+    int n = 0;
+    auto cleanup = [&] { ++n; };
+
+    {
+        foundry::memory::RunAtExit<decltype(cleanup)> runner(cleanup);
+    }
+
+    EXPECT_EQ(n, 1);
+}

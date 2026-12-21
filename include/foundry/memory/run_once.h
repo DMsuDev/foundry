@@ -77,8 +77,10 @@ public:
     );
 
     /// @brief Stores @p f; it will be invoked in the destructor.
-    explicit RunAtExit(F&& f)
-        : m_f(std::forward<F>(f))
+    template <typename G, std::enable_if_t<!std::is_same_v<std::decay_t<G>, RunAtExit> &&
+                                           std::is_constructible_v<F, G&&>, int> = 0>
+    explicit RunAtExit(G&& f)
+        : m_f(std::forward<G>(f))
     {}
 
     /// @brief Invokes the stored callable during program shutdown.
@@ -98,6 +100,10 @@ public:
 private:
     F m_f;
 };
+
+// Keeps `RunAtExit guard(lambda)` deducing F, which the constructor template alone cannot do.
+template <typename F>
+RunAtExit(F) -> RunAtExit<F>;
 
 namespace detail {
 
