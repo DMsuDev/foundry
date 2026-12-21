@@ -27,7 +27,7 @@ namespace foundry::types {
  * on `E` is intentionally not supported; all manipulation goes through
  * `Flags<E>`.
  *
- * The enum must be opted-in via @ref FOUNDRY_DECLARE_FLAGS before use. All
+ * The enum must be opted-in via @ref FOUNDRY_ENABLE_FLAGS before use. All
  * query and mutation methods accept both `E` (single enumerator) and `Flags<E>`
  * (combined mask), so callers never need to construct a `Flags<E>` explicitly
  * just to test or set a single bit.
@@ -36,9 +36,9 @@ namespace foundry::types {
  *          no corresponding enumerator. Prefer explicit @ref unset() in
  *          high-level code where only defined bits should be affected.
  *
- * @tparam E A scoped enum type opted-in via @ref FOUNDRY_DECLARE_FLAGS.
+ * @tparam E A scoped enum type opted-in via @ref FOUNDRY_ENABLE_FLAGS.
  *
- * @see FOUNDRY_DECLARE_FLAGS
+ * @see FOUNDRY_ENABLE_FLAGS
  * @see FOUNDRY_BIT
  * @see FOUNDRY_BIT64
  */
@@ -50,7 +50,7 @@ class Flags {
     );
     static_assert(
         ::foundry::types::detail::enable_flags_v<E>,
-        "foundry::Flags<E>: E must be declared with FOUNDRY_DECLARE_FLAGS(E)."
+        "foundry::Flags<E>: E must be enabled with FOUNDRY_ENABLE_FLAGS(E)."
     );
 
 public:
@@ -217,7 +217,8 @@ template <typename E, typename = std::enable_if_t<::foundry::types::detail::enab
  * @brief Opts a scoped enum into the @ref foundry::types::Flags system.
  *
  * Must be placed at global namespace scope, with the fully qualified enum name.
- * For enums inside a namespace, also see @ref FOUNDRY_FLAGS_OPERATORS. Specializes
+ * Kept for compatibility; prefer @ref FOUNDRY_ENABLE_FLAGS, which also works for
+ * enums inside a namespace that has other operators. Specializes
  * the internal @ref foundry::types::detail::enable_flags trait so that
  * `Flags<E>` compiles and all bitwise free functions are enabled via SFINAE.
  *
@@ -234,40 +235,42 @@ template <typename E, typename = std::enable_if_t<::foundry::types::detail::enab
     }
 
 // ============================================================================
-// FOUNDRY_FLAGS_OPERATORS
+// FOUNDRY_ENABLE_FLAGS
 // ============================================================================
 
 /**
- * @def FOUNDRY_FLAGS_OPERATORS(E)
- * @brief Declares the bitwise operators for @p E in the current namespace.
+ * @def FOUNDRY_ENABLE_FLAGS(E)
+ * @brief Enables @ref foundry::types::Flags for @p E. Recommended form.
  *
- * Use it for every Flags enum declared inside a namespace. Without it, any other
- * `operator|`, `operator&`, `operator^` or `operator~` visible where the
- * expression is written hides the global operators. That includes operators in
- * other namespaces and the ones this macro declares for another enum.
- * Place it in the enum's namespace, after @ref FOUNDRY_DECLARE_FLAGS.
+ * Place it right after the enum, in the same namespace (global or not). It
+ * declares the bitwise operators there, so they are found wherever the enum is
+ * used, even when other `operator|` overloads are visible. It does not work for
+ * an enum declared inside a class.
  *
  * @code{.cpp}
- * namespace app { enum class Mode : unsigned { A = 1, B = 2 }; }
- * FOUNDRY_DECLARE_FLAGS(app::Mode)
- * namespace app { FOUNDRY_FLAGS_OPERATORS(Mode) }
+ * namespace app {
+ *     enum class Mode : unsigned { A = 1, B = 2 };
+ *     FOUNDRY_ENABLE_FLAGS(Mode)
+ * }
  * @endcode
  *
  * @param E Scoped enum type, named as seen from the current namespace.
  */
-#define FOUNDRY_FLAGS_OPERATORS(E)                                                                  \
+#define FOUNDRY_ENABLE_FLAGS(E)                                                                     \
+    [[maybe_unused]] constexpr bool foundry_flags_enabled(E) noexcept { return true; }              \
     FOUNDRY_DETAIL_FLAGS_BINARY_OPERATOR(E, |)                                                      \
     FOUNDRY_DETAIL_FLAGS_BINARY_OPERATOR(E, &)                                                      \
     FOUNDRY_DETAIL_FLAGS_BINARY_OPERATOR(E, ^)                                                      \
-    [[nodiscard]] constexpr ::foundry::types::Flags<E> operator~(E value) noexcept {                \
+    [[nodiscard, maybe_unused]] constexpr ::foundry::types::Flags<E> operator~(E value) noexcept {  \
         return ~::foundry::types::Flags<E>(value);                                                  \
     }
 
 #define FOUNDRY_DETAIL_FLAGS_BINARY_OPERATOR(E, op)                                                 \
-    [[nodiscard]] constexpr ::foundry::types::Flags<E> operator op(E lhs, E rhs) noexcept {         \
+    [[nodiscard, maybe_unused]] constexpr ::foundry::types::Flags<E> operator op(                   \
+        E lhs, E rhs) noexcept {                                                                    \
         return ::foundry::types::Flags<E>(lhs) op ::foundry::types::Flags<E>(rhs);                  \
     }                                                                                               \
-    [[nodiscard]] constexpr ::foundry::types::Flags<E> operator op(                                 \
+    [[nodiscard, maybe_unused]] constexpr ::foundry::types::Flags<E> operator op(                   \
         E lhs, ::foundry::types::Flags<E> rhs) noexcept {                                           \
         return ::foundry::types::Flags<E>(lhs) op rhs;                                              \
     }

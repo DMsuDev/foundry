@@ -434,14 +434,24 @@ namespace flags_ns_test {
 enum class Perm : unsigned { Read = FOUNDRY_BIT(0), Write = FOUNDRY_BIT(1) };
 struct Other {};
 inline Other operator|(Other, Other) { return {}; }   // hides the global templates
-} // namespace flags_ns_test
-
-FOUNDRY_DECLARE_FLAGS(flags_ns_test::Perm)
-
-namespace flags_ns_test {
-FOUNDRY_FLAGS_OPERATORS(Perm)
+FOUNDRY_ENABLE_FLAGS(Perm)
 inline foundry::types::Flags<Perm> combine() { return Perm::Read | Perm::Write; }
 } // namespace flags_ns_test
+
+namespace {
+enum class Hidden : unsigned { A = FOUNDRY_BIT(0), B = FOUNDRY_BIT(1) };
+FOUNDRY_ENABLE_FLAGS(Hidden)   // must not warn about unused internal functions
+} // namespace
+
+enum class Global : unsigned { A = FOUNDRY_BIT(0), B = FOUNDRY_BIT(1) };
+FOUNDRY_ENABLE_FLAGS(Global)
+
+TEST(FlagsNamespaceTest, EnableFlagsInAnonymousAndGlobalNamespace)
+{
+    EXPECT_EQ((Hidden::A | Hidden::B).bits(), 3u);
+    EXPECT_EQ((Global::A | Global::B).bits(), 3u);
+    EXPECT_TRUE((~Global::A).has(Global::B));
+}
 
 TEST(FlagsNamespaceTest, OperatorsFoundInsideEnumNamespace)
 {
