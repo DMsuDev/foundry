@@ -73,22 +73,22 @@ public:
     // Bitwise assignment operators
     // -------------------------------------------------------------------------
 
-    constexpr Flags& operator|=(Flags other) noexcept { m_bits |= other.m_bits; return *this; }
-    constexpr Flags& operator&=(Flags other) noexcept { m_bits &= other.m_bits; return *this; }
-    constexpr Flags& operator^=(Flags other) noexcept { m_bits ^= other.m_bits; return *this; }
+    constexpr Flags& operator|=(Flags other) noexcept { m_bits = static_cast<underlying_type>(m_bits | other.m_bits); return *this; }
+    constexpr Flags& operator&=(Flags other) noexcept { m_bits = static_cast<underlying_type>(m_bits & other.m_bits); return *this; }
+    constexpr Flags& operator^=(Flags other) noexcept { m_bits = static_cast<underlying_type>(m_bits ^ other.m_bits); return *this; }
 
     // -------------------------------------------------------------------------
     // Bitwise operators
     // -------------------------------------------------------------------------
 
-    [[nodiscard]] constexpr Flags operator|(Flags other) const noexcept { return Flags(m_bits | other.m_bits); }
-    [[nodiscard]] constexpr Flags operator&(Flags other) const noexcept { return Flags(m_bits & other.m_bits); }
-    [[nodiscard]] constexpr Flags operator^(Flags other) const noexcept { return Flags(m_bits ^ other.m_bits); }
+    [[nodiscard]] constexpr Flags operator|(Flags other) const noexcept { return Flags(static_cast<underlying_type>(m_bits | other.m_bits)); }
+    [[nodiscard]] constexpr Flags operator&(Flags other) const noexcept { return Flags(static_cast<underlying_type>(m_bits & other.m_bits)); }
+    [[nodiscard]] constexpr Flags operator^(Flags other) const noexcept { return Flags(static_cast<underlying_type>(m_bits ^ other.m_bits)); }
 
     /// @brief Returns the bitwise complement of this flag set.
     /// @warning Inverts all bits in the underlying integer, including those
     ///          with no corresponding enumerator. See class-level warning.
-    [[nodiscard]] constexpr Flags operator~() const noexcept { return Flags(~m_bits); }
+    [[nodiscard]] constexpr Flags operator~() const noexcept { return Flags(static_cast<underlying_type>(~m_bits)); }
 
     // -------------------------------------------------------------------------
     // Comparison
@@ -123,22 +123,22 @@ public:
     // -------------------------------------------------------------------------
 
     /// @brief Sets the single enumerator @p flag.
-    constexpr void set(E flag) noexcept    { m_bits |=  static_cast<underlying_type>(flag); }
+    constexpr void set(E flag) noexcept    { *this |= flag; }
 
     /// @brief Sets all bits in @p flags.
-    constexpr void set(Flags flags) noexcept   { m_bits |=  flags.m_bits; }
+    constexpr void set(Flags flags) noexcept   { *this |= flags; }
 
     /// @brief Clears the single enumerator @p flag.
-    constexpr void unset(E flag) noexcept  { m_bits &= ~static_cast<underlying_type>(flag); }
+    constexpr void unset(E flag) noexcept  { unset(Flags(flag)); }
 
     /// @brief Clears all bits in @p flags.
-    constexpr void unset(Flags flags) noexcept { m_bits &= ~flags.m_bits; }
+    constexpr void unset(Flags flags) noexcept { m_bits = static_cast<underlying_type>(m_bits & ~flags.m_bits); }
 
     /// @brief Toggles the single enumerator @p flag.
-    constexpr void toggle(E flag) noexcept  { m_bits ^=  static_cast<underlying_type>(flag); }
+    constexpr void toggle(E flag) noexcept  { *this ^= flag; }
 
     /// @brief Toggles all bits in @p flags.
-    constexpr void toggle(Flags flags) noexcept { m_bits ^= flags.m_bits; }
+    constexpr void toggle(Flags flags) noexcept { *this ^= flags; }
 
     /// @brief Clears all bits.
     constexpr void clear() noexcept { m_bits = 0; }

@@ -458,3 +458,33 @@ TEST(FlagsNamespaceTest, NamespacedOperatorsNotAmbiguousFromGlobalScope)
 {
     EXPECT_EQ((flags_ns_test::Perm::Read | flags_ns_test::Perm::Write).bits(), 3u);
 }
+
+// =============================================================================
+// Small underlying types
+// =============================================================================
+
+enum class Small : std::uint8_t { A = 1, B = 2 };
+FOUNDRY_DECLARE_FLAGS(Small)
+
+TEST(FlagsSmallTest, SmallUnderlyingType)
+{
+    using Set = foundry::types::Flags<Small>;
+
+    EXPECT_EQ((~Set(Small::A)).bits(), 0xFE);
+    EXPECT_EQ((Small::A | Small::B).bits(), 3);
+    EXPECT_EQ((Small::A & Small::B).bits(), 0);
+    EXPECT_EQ((Small::A ^ Small::B).bits(), 3);
+
+    Set f;
+    f |= Small::A;
+    f &= Small::A | Small::B;
+    f ^= Small::B;
+    f.set(Small::A);
+    f.set(Set(Small::A));
+    f.unset(Small::A);
+    f.unset(Set(Small::B));
+    f.toggle(Small::A);
+    f.toggle(Set(Small::B));
+
+    EXPECT_EQ(f.bits(), 3);
+}
