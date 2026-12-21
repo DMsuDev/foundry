@@ -26,8 +26,8 @@ struct NoDef
 
 struct Config
 {
-    explicit Config(std::string path, int timeout)
-        : path(std::move(path)), timeout(timeout) {}
+    explicit Config(std::string config_path, int config_timeout)
+        : path(std::move(config_path)), timeout(config_timeout) {}
     Config() = delete;
 
     std::string path;
