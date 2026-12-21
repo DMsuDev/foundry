@@ -25,6 +25,8 @@
 #define FOUNDRY_DETAIL_UNIQUE_NAME(prefix) FOUNDRY_DETAIL_CONCAT(prefix, __LINE__)
 
 // For automatic variables only: also unique for several uses on one line.
+// The number can differ between translation units for the same inline function,
+// which is harmless for automatic variables because they have no linkage.
 #if defined(__clang__)
     // Recent Clang reports __COUNTER__ as a C2y extension at every use.
     #define FOUNDRY_DETAIL_UNIQUE_LOCAL_NAME(prefix)                  \
