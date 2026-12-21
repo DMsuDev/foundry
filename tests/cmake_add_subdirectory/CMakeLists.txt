@@ -25,7 +25,7 @@ add_test(NAME cmake_add_subdirectory
       "${CMAKE_CURRENT_SOURCE_DIR}/project"
       "${cmake_add_subdirectory_binary_dir}"
     --build-generator "${CMAKE_GENERATOR}"
-    --build-config    "${CMAKE_BUILD_TYPE}"
+    --build-config    "$<CONFIG>"
     --build-options
       "-DFOUNDRY_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
       "-DCMAKE_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}"
