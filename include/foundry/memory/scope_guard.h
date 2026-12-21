@@ -126,7 +126,7 @@ namespace detail {
  * @endcode
  */
 #define FOUNDRY_SCOPE_EXIT \
-    [[maybe_unused]] auto FOUNDRY_DETAIL_UNIQUE_NAME(foundry_scope_guard_) = \
+    [[maybe_unused]] auto FOUNDRY_DETAIL_UNIQUE_LOCAL_NAME(foundry_scope_guard_) = \
         FOUNDRY_DETAIL_SCOPE_GUARD
 
 /**

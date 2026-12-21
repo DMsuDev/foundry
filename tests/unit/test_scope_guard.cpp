@@ -215,3 +215,15 @@ TEST(ScopeGuardTest, DeducesTemplateArgument)
 
     EXPECT_EQ(n, 1);
 }
+
+#define FOUNDRY_TEST_TWO_GUARDS(n) FOUNDRY_SCOPE_EXIT { ++(n); }; FOUNDRY_SCOPE_EXIT { ++(n); };
+
+TEST(ScopeGuardTest, TwoGuardsOnOneLine)
+{
+    int n = 0;
+    {
+        FOUNDRY_TEST_TWO_GUARDS(n)
+    }
+
+    EXPECT_EQ(n, 2);
+}
