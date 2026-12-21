@@ -51,7 +51,7 @@ namespace foundry {
 // bad_result_access
 // ============================================================================
 
-namespace detail {
+namespace types::detail {
 
 /// @cond INTERNAL
 // A thrown exception must be copy-constructible, so a move-only E cannot be stored.
@@ -79,7 +79,9 @@ public:
 };
 /// @endcond
 
-} // namespace detail
+} // namespace types::detail
+
+namespace types {
 
 /// @brief Exception thrown when accessing a Result in the wrong state.
 ///
@@ -97,6 +99,13 @@ class bad_result_access : public detail::bad_result_access_base<E>
 public:
     using detail::bad_result_access_base<E>::bad_result_access_base;
 };
+
+} // namespace types
+
+/// @brief Former name of @ref foundry::types::bad_result_access.
+template <typename E>
+using bad_result_access [[deprecated("use foundry::types::bad_result_access")]] =
+    types::bad_result_access<E>;
 
 // ============================================================================
 // detail
