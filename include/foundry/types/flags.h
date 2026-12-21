@@ -241,8 +241,10 @@ template <typename E, typename = std::enable_if_t<::foundry::types::detail::enab
  * @def FOUNDRY_FLAGS_OPERATORS(E)
  * @brief Declares the bitwise operators for @p E in the current namespace.
  *
- * Needed when @p E lives in a namespace that declares other `operator|`,
- * `operator&`, `operator^` or `operator~`: those hide the global operators.
+ * Use it for every Flags enum declared inside a namespace. Without it, any other
+ * `operator|`, `operator&`, `operator^` or `operator~` visible where the
+ * expression is written hides the global operators. That includes operators in
+ * other namespaces and the ones this macro declares for another enum.
  * Place it in the enum's namespace, after @ref FOUNDRY_DECLARE_FLAGS.
  *
  * @code{.cpp}

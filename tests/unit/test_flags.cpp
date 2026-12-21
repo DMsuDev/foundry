@@ -488,3 +488,17 @@ TEST(FlagsSmallTest, SmallUnderlyingType)
 
     EXPECT_EQ(f.bits(), 3);
 }
+
+namespace flags_other_ns {
+struct Widget {};
+inline Widget operator|(Widget, Widget) { return {}; }   // hides the global templates here
+inline unsigned combine_elsewhere()
+{
+    return (flags_ns_test::Perm::Read | flags_ns_test::Perm::Write).bits();
+}
+} // namespace flags_other_ns
+
+TEST(FlagsNamespaceTest, OperatorsFoundFromAnotherNamespace)
+{
+    EXPECT_EQ(flags_other_ns::combine_elsewhere(), 3u);
+}
