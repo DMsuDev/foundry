@@ -21,3 +21,17 @@ TEST(UmbrellaHeader, VersionIsAvailable)
 {
     EXPECT_FALSE(foundry::version::current.core_string().empty());
 }
+
+#if !defined(FOUNDRY_VERSION_MAJOR) || FOUNDRY_VERSION_MAJOR < 0
+    #error "FOUNDRY_VERSION_MAJOR must be usable in #if"
+#endif
+
+TEST(UmbrellaHeader, VersionMacrosMatchCurrent)
+{
+    using foundry::version::current;
+
+    EXPECT_EQ(current.major(), static_cast<std::uint32_t>(FOUNDRY_VERSION_MAJOR));
+    EXPECT_EQ(current.minor(), static_cast<std::uint32_t>(FOUNDRY_VERSION_MINOR));
+    EXPECT_EQ(current.patch(), static_cast<std::uint32_t>(FOUNDRY_VERSION_PATCH));
+    EXPECT_EQ(current.to_string(), FOUNDRY_VERSION_STRING);
+}

@@ -27,6 +27,14 @@
 // header directly.
 // ============================================================================
 
+/// @brief Version components, usable in preprocessor conditions and during
+///        static initialization.
+#define FOUNDRY_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define FOUNDRY_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define FOUNDRY_VERSION_PATCH @PROJECT_VERSION_PATCH@
+/// @brief Full version string, for example "0.7.2" or "0.7.2-WIP".
+#define FOUNDRY_VERSION_STRING "@FOUNDRY_VERSION@"
+
 namespace foundry::version {
 
 /// @brief Current version of the Foundry library.
