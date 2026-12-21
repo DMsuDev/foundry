@@ -201,3 +201,23 @@ TEST(RunAtExitTest, AcceptsLvalueCallable)
 
     EXPECT_EQ(n, 1);
 }
+
+// ============================================================================
+// RunOnce with a throwing block
+// ============================================================================
+
+TEST(RunOnceTest, RunsAgainIfBlockThrows)
+{
+    int calls = 0;
+    auto invoke = [&] {
+        FOUNDRY_RUN_ONCE {
+            if (++calls == 1) throw 1;
+        };
+    };
+
+    EXPECT_THROW(invoke(), int);
+    invoke();
+    invoke();
+
+    EXPECT_EQ(calls, 2);
+}
