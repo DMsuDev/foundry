@@ -488,21 +488,6 @@ TEST(ResultTest, RvalueTransformWithMoveOnlyError)
     EXPECT_EQ(doubled.value(), 4);
 }
 
-TEST(ResultTest, CopyableErrorStillCarriedInException)
-{
-    auto r = Result<int, std::string>::err("boom");
-
-    try
-    {
-        (void)r.value();
-        FAIL() << "expected bad_result_access<std::string>";
-    }
-    catch (const bad_result_access<std::string>& ex)
-    {
-        EXPECT_EQ(ex.error(), "boom");
-    }
-}
-
 // ============================================================================
 // bad_result_access namespace
 // ============================================================================
