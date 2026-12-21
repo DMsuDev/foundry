@@ -78,7 +78,9 @@ private:
 // detail
 // ============================================================================
 
-namespace detail {
+// Lives in types::detail because flags.h declares that namespace, which hides
+// foundry::detail for any lookup of `detail` from inside foundry::types.
+namespace types::detail {
 
 /// @cond INTERNAL
 // Index-tagged wrappers so std::variant<T, E> works even when T == E.
@@ -86,7 +88,7 @@ template <typename T> struct OkHolder  { T value; };
 template <typename E> struct ErrHolder { E value; };
 /// @endcond
 
-} // namespace detail
+} // namespace types::detail
 
 // ============================================================================
 // Result<T, E>
