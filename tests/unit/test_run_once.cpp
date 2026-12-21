@@ -8,6 +8,7 @@
 #include <gtest/gtest.h>
 
 #include <atomic>
+#include <stdexcept>
 #include <thread>
 #include <vector>
 
@@ -211,11 +212,11 @@ TEST(RunOnceTest, RunsAgainIfBlockThrows)
     int calls = 0;
     auto invoke = [&] {
         FOUNDRY_RUN_ONCE {
-            if (++calls == 1) throw 1;
+            if (++calls == 1) throw std::runtime_error("first call");
         };
     };
 
-    EXPECT_THROW(invoke(), int);
+    EXPECT_THROW(invoke(), std::runtime_error);
     invoke();
     invoke();
 
