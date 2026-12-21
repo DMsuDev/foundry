@@ -235,17 +235,21 @@ function(foundry_strip_dead_code target)
     >
   )
 
-  target_link_options("${target}" ${_scope}
-    $<$<AND:$<CONFIG:Release>,$<PLATFORM_ID:Linux>,$<CXX_COMPILER_ID:GNU,Clang>>:
-      LINKER:--gc-sections
-    >
-    $<$<AND:$<CONFIG:Release>,$<PLATFORM_ID:Darwin>,$<CXX_COMPILER_ID:Clang,AppleClang>>:
-      LINKER:-dead_strip
-    >
-    $<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:MSVC>>:
-      /OPT:REF
-    >
-  )
+  # A static library has no link step, so linker options only apply to these.
+  get_target_property(_type "${target}" TYPE)
+  if(_type MATCHES "^(SHARED_LIBRARY|MODULE_LIBRARY|EXECUTABLE)$")
+    target_link_options("${target}" ${_scope}
+      $<$<AND:$<CONFIG:Release>,$<PLATFORM_ID:Linux>,$<CXX_COMPILER_ID:GNU,Clang>>:
+        LINKER:--gc-sections
+      >
+      $<$<AND:$<CONFIG:Release>,$<PLATFORM_ID:Darwin>,$<CXX_COMPILER_ID:Clang,AppleClang>>:
+        LINKER:-dead_strip
+      >
+      $<$<AND:$<CONFIG:Release>,$<CXX_COMPILER_ID:MSVC>>:
+        /OPT:REF
+      >
+    )
+  endif()
 endfunction()
 
 # ------------------------------------------------------------------------------
@@ -308,8 +312,8 @@ function(foundry_enable_coverage target)
     )
   endif()
 
-  if(NOT _FOUNDARY_COVERAGE_LOGGED)
-    set(_FOUNDARY_COVERAGE_LOGGED TRUE CACHE INTERNAL "")
+  if(NOT _FOUNDRY_COVERAGE_LOGGED)
+    set(_FOUNDRY_COVERAGE_LOGGED TRUE CACHE INTERNAL "")
     message(STATUS "foundry: Code coverage instrumentation enabled (${CMAKE_CXX_COMPILER_ID})")
   endif()
 endfunction()
