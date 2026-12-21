@@ -60,6 +60,7 @@ TEST(ScopeGuardTest, MoveConstructorTransfersOwnership)
         auto moved_guard = std::move(original_guard);
 
         // Original guard should now be disarmed
+        // NOLINTNEXTLINE(bugprone-use-after-move): the moved-from state is under test
         EXPECT_TRUE(original_guard.is_dismissed());
         EXPECT_FALSE(moved_guard.is_dismissed());
     }
@@ -78,6 +79,7 @@ TEST(ScopeGuardTest, MoveAssignmentTransfersOwnership)
         // Assigning guard1 into guard2 transfers ownership
         auto guard2 = std::move(guard1);
 
+        // NOLINTNEXTLINE(bugprone-use-after-move): the moved-from state is under test
         EXPECT_TRUE(guard1.is_dismissed());
         EXPECT_FALSE(guard2.is_dismissed());
     }

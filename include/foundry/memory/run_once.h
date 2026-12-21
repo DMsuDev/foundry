@@ -40,6 +40,7 @@ public:
     );
 
     /// @brief Executes @p f immediately upon construction.
+    // NOLINTNEXTLINE(cppcoreguidelines-rvalue-reference-param-not-moved): forwarded below
     explicit RunOnce(F&& f) {
         std::forward<F>(f)();
     }

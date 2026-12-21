@@ -160,8 +160,11 @@ inline std::optional<SemanticVersion> SemanticVersion::parse(std::string_view st
     std::size_t pos = 0;
     std::uint32_t major = 0, minor = 0, patch = 0;
 
+    // Short-circuit evaluation fixes the order of the `pos++` below.
+    // NOLINTBEGIN(bugprone-inc-dec-in-conditions)
     if (!parse_component(str, pos, major) || pos >= str.size() || str[pos++] != '.') return std::nullopt;
     if (!parse_component(str, pos, minor) || pos >= str.size() || str[pos++] != '.') return std::nullopt;
+    // NOLINTEND(bugprone-inc-dec-in-conditions)
     if (!parse_component(str, pos, patch)) return std::nullopt;
 
     std::string_view prerelease, build;

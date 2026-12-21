@@ -143,6 +143,7 @@ static void Demo_Comparison()
     std::cout << "  1.0.0 < 1.1.0 -> " << (v100 < v110 ? "true" : "false") << "\n";
     std::cout << "  1.1.0 < 2.0.0 -> " << (v110 < v200 ? "true" : "false") << "\n";
     std::cout << "  2.0.0 > 1.0.0 -> " << (v200 > v100 ? "true" : "false") << "\n";
+    // NOLINTNEXTLINE(misc-redundant-expression): shows that a version equals itself
     std::cout << "  1.0.0 == 1.0.0 -> " << (v100 == v100 ? "true" : "false") << "\n";
 }
 
@@ -158,6 +159,8 @@ static void Demo_BuildMetadata()
 
     const auto v1 = foundry::types::SemanticVersion::parse("1.0.0+build.1");
     const auto v2 = foundry::types::SemanticVersion::parse("1.0.0+build.2");
+
+    if (!v1 || !v2) return;
 
     std::cout << "v1: " << v1->to_string() << "\n";
     std::cout << "v2: " << v2->to_string() << "\n";

@@ -121,3 +121,22 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build --output-on-failure --parallel
+
+  clang-tidy:
+    name: "clang-tidy"
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configure
+        run: |
+          cmake -B build \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DFOUNDRY_BUILD_TESTS=ON \
+            -DFOUNDRY_BUILD_EXAMPLES=ON
+
+      - name: Analyze
+        run: clang-tidy -p build --quiet $(git ls-files 'src/*.cpp' 'tests/unit/*.cpp' 'examples/*.cpp')

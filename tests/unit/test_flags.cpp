@@ -305,8 +305,10 @@ TEST_F(FlagsTest, OperatorXorAssign)
 TEST_F(FlagsTest, FreeFunctionEnumOpEnum)
 {
     auto orResult  = Perm::Read | Perm::Write;
+    // NOLINTBEGIN(misc-redundant-expression): reflexivity is what is under test
     auto andResult = Perm::Read & Perm::Read;
     auto xorResult = Perm::Read ^ Perm::Read;
+    // NOLINTEND(misc-redundant-expression)
 
     static_assert(std::is_same_v<decltype(orResult),  Flags<Perm>>);
     static_assert(std::is_same_v<decltype(andResult), Flags<Perm>>);

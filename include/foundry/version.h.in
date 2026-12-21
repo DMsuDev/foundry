@@ -30,6 +30,7 @@
 namespace foundry::version {
 
 /// @brief Current version of the Foundry library.
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization): holds std::string members
 inline const foundry::types::SemanticVersion current{
     @PROJECT_VERSION_MAJOR@,
     @PROJECT_VERSION_MINOR@,

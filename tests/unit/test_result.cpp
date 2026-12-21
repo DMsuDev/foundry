@@ -215,7 +215,7 @@ TEST(Result_Transform, TransformChangesType)
 TEST(Result_Transform, TransformRvalue)
 {
     auto r = Result<std::string, int>::ok("hello");
-    const auto r2 = std::move(r).transform([](std::string s) { return s.size(); });
+    const auto r2 = std::move(r).transform([](const std::string& s) { return s.size(); });
     EXPECT_EQ(*r2, 5u);
 }
 

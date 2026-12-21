@@ -1,0 +1,17 @@
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-empty-catch,
+  -bugprone-macro-parentheses,
+  -bugprone-exception-escape,
+  -bugprone-signed-bitwise,
+  performance-*,
+  -performance-enum-size,
+  cppcoreguidelines-missing-std-forward,
+  cppcoreguidelines-rvalue-reference-param-not-moved,
+  misc-redundant-expression
+WarningsAsErrors: '*'
+# Clang on Windows delays template parsing, which makes uninstantiated templates report false positives.
+ExtraArgs: ['-fno-delayed-template-parsing']
+HeaderFilterRegex: 'include[/\\]foundry[/\\]'
