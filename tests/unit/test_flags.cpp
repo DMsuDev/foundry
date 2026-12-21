@@ -423,3 +423,36 @@ TEST(BitmaskTest, FoundryBit64)
     EXPECT_EQ(FOUNDRY_BIT64(32), 1ull << 32);
     EXPECT_EQ(FOUNDRY_BIT64(63), 1ull << 63);
 }
+
+// =============================================================================
+// Enums inside a namespace
+// =============================================================================
+
+namespace flags_ns_test {
+enum class Perm : unsigned { Read = FOUNDRY_BIT(0), Write = FOUNDRY_BIT(1) };
+struct Other {};
+inline Other operator|(Other, Other) { return {}; }   // hides the global templates
+} // namespace flags_ns_test
+
+FOUNDRY_DECLARE_FLAGS(flags_ns_test::Perm)
+
+namespace flags_ns_test {
+FOUNDRY_FLAGS_OPERATORS(Perm)
+inline foundry::types::Flags<Perm> combine() { return Perm::Read | Perm::Write; }
+} // namespace flags_ns_test
+
+TEST(FlagsNamespaceTest, OperatorsFoundInsideEnumNamespace)
+{
+    using flags_ns_test::Perm;
+
+    EXPECT_EQ(flags_ns_test::combine().bits(), 3u);
+    EXPECT_TRUE((Perm::Read & Perm::Write).none());
+    EXPECT_EQ((Perm::Read ^ Perm::Write).bits(), 3u);
+    EXPECT_TRUE((~Perm::Read).has(Perm::Write));
+    EXPECT_EQ((Perm::Read | flags_ns_test::combine()).bits(), 3u);
+}
+
+TEST(FlagsNamespaceTest, NamespacedOperatorsNotAmbiguousFromGlobalScope)
+{
+    EXPECT_EQ((flags_ns_test::Perm::Read | flags_ns_test::Perm::Write).bits(), 3u);
+}

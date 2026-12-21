@@ -61,6 +61,17 @@ enum class FeatureFlag : std::uint64_t {
 
 FOUNDRY_DECLARE_FLAGS(FeatureFlag)
 
+// An enum inside a namespace: declare it, then add the operators next to it.
+namespace render {
+enum class Pass : std::uint32_t { Color = FOUNDRY_BIT(0), Depth = FOUNDRY_BIT(1) };
+} // namespace render
+
+FOUNDRY_DECLARE_FLAGS(render::Pass)
+
+namespace render {
+FOUNDRY_FLAGS_OPERATORS(Pass)
+} // namespace render
+
 // =============================================================================
 // Helpers
 // =============================================================================
@@ -192,6 +203,14 @@ int main()
 
     Flags<Permission> raw = Permission::Read | Permission::Execute;
     std::cout << "  raw bits: 0x" << std::hex << raw.bits() << std::dec << '\n';
+
+    // -------------------------------------------------------------------------
+    // 10. Enum inside a namespace
+    // -------------------------------------------------------------------------
+    std::cout << "\n--- Demo 10: namespaced enum ---\n";
+
+    Flags<render::Pass> passes = render::Pass::Color | render::Pass::Depth;
+    std::cout << "  Depth pass: " << (passes.has(render::Pass::Depth) ? "on" : "off") << '\n';
 
     return 0;
 }
