@@ -57,7 +57,7 @@ include(FetchContent)
 FetchContent_Declare(
   foundry
   GIT_REPOSITORY https://github.com/DMsuDev/foundry.git
-  GIT_TAG        v0.8.0
+  GIT_TAG        v0.9.0
   GIT_SHALLOW    TRUE
 )
 
