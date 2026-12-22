@@ -30,7 +30,7 @@ namespace foundry::platform {
 // Working directory
 // ============================================================================
 
-std::filesystem::path working_directory(std::error_code& ec) noexcept
+std::filesystem::path working_directory(std::error_code& ec)
 {
     return std::filesystem::current_path(ec);
 }
@@ -48,7 +48,7 @@ std::filesystem::path working_directory()
 // Executable path
 // ============================================================================
 
-std::filesystem::path executable_path(std::error_code& ec) noexcept
+std::filesystem::path executable_path(std::error_code& ec)
 {
 #if defined(__EMSCRIPTEN__)
     // WASM modules are loaded from a URL, not from a file on MEMFS.
@@ -133,7 +133,7 @@ std::filesystem::path executable_path()
 // Executable directory
 // ============================================================================
 
-std::filesystem::path executable_directory(std::error_code& ec) noexcept
+std::filesystem::path executable_directory(std::error_code& ec)
 {
     const auto path = executable_path(ec);
     if (ec)
@@ -156,7 +156,7 @@ std::filesystem::path executable_directory()
 // Note: On Emscripten, MEMFS is exposed through the standard <filesystem>
 // APIs, so no special linking or flags are needed.
 
-std::filesystem::path temp_directory(std::error_code& ec) noexcept
+std::filesystem::path temp_directory(std::error_code& ec)
 {
 #if defined(__EMSCRIPTEN__)
     // MEMFS creates /tmp at runtime startup, so this is normally a no-op.

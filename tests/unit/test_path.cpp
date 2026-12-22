@@ -419,3 +419,17 @@ TEST(TempDirectoryTest, FailsWhenTempDirectoryCannotBeResolved)
     EXPECT_THROW((void)foundry::platform::temp_directory(), std::system_error);
 #endif
 }
+
+// ============================================================================
+// error_code overloads report allocation failure by throwing
+// ============================================================================
+
+TEST(PathTest, ErrorCodeOverloadsMayThrowOnAllocation)
+{
+    std::error_code ec;
+    static_assert(!noexcept(foundry::platform::working_directory(ec)));
+    static_assert(!noexcept(foundry::platform::executable_path(ec)));
+    static_assert(!noexcept(foundry::platform::executable_directory(ec)));
+    static_assert(!noexcept(foundry::platform::temp_directory(ec)));
+    SUCCEED();
+}

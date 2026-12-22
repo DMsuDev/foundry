@@ -24,10 +24,10 @@ FOUNDRY_EXPORT std::filesystem::path working_directory();
 /// @brief Returns the current working directory as a path object.
 ///
 /// @param ec Receives the error code if the operation fails.
-///           Calls std::terminate if memory allocation fails.
+///           Throws std::bad_alloc if memory allocation fails.
 /// @return The current working directory, or an empty path on failure.
 [[nodiscard]]
-FOUNDRY_EXPORT std::filesystem::path working_directory(std::error_code& ec) noexcept;
+FOUNDRY_EXPORT std::filesystem::path working_directory(std::error_code& ec);
 
 /// @brief Returns the absolute path to the running executable.
 ///
@@ -44,10 +44,10 @@ FOUNDRY_EXPORT std::filesystem::path executable_path();
 /// On Emscripten, sets std::errc::not_supported and returns an empty path.
 ///
 /// @param ec Receives the error code if the operation fails.
-///           Calls std::terminate if memory allocation fails.
+///           Throws std::bad_alloc if memory allocation fails.
 /// @return The executable path, or an empty path on failure.
 [[nodiscard]]
-FOUNDRY_EXPORT std::filesystem::path executable_path(std::error_code& ec) noexcept;
+FOUNDRY_EXPORT std::filesystem::path executable_path(std::error_code& ec);
 
 /// @brief Returns the directory containing the running executable.
 ///
@@ -62,10 +62,10 @@ FOUNDRY_EXPORT std::filesystem::path executable_directory();
 /// On Emscripten, sets std::errc::not_supported and returns an empty path.
 ///
 /// @param ec Receives the error code if the operation fails.
-///           Calls std::terminate if memory allocation fails.
+///           Throws std::bad_alloc if memory allocation fails.
 /// @return The executable directory, or an empty path on failure.
 [[nodiscard]]
-FOUNDRY_EXPORT std::filesystem::path executable_directory(std::error_code& ec) noexcept;
+FOUNDRY_EXPORT std::filesystem::path executable_directory(std::error_code& ec);
 
 /// @brief Returns the platform's temporary directory.
 ///
@@ -76,9 +76,9 @@ FOUNDRY_EXPORT std::filesystem::path temp_directory();
 /// @brief Returns the platform's temporary directory.
 ///
 /// @param ec Receives the error code if the operation fails.
-///           Calls std::terminate if memory allocation fails.
+///           Throws std::bad_alloc if memory allocation fails.
 /// @return The temporary directory, or an empty path on failure.
 [[nodiscard]]
-FOUNDRY_EXPORT std::filesystem::path temp_directory(std::error_code& ec) noexcept;
+FOUNDRY_EXPORT std::filesystem::path temp_directory(std::error_code& ec);
 
 } // namespace foundry::platform
