@@ -15,7 +15,10 @@
 Built with **C++17** as its baseline standard, Foundry targets **Linux, macOS, Windows, and WebAssembly (Emscripten)**, and each utility can be adopted on its own without pulling in the rest of the library.
 
 <p align="center">
-  <img src="docs/images/foundry-workbench.svg" alt="Foundry C++17 API Preview" width="752"/>
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/images/foundry-workbench-mobile.svg">
+    <img src="docs/images/foundry-workbench.svg" alt="Terminal demo of Scope Guard, Result, Flags and SemanticVersion with their output" width="800">
+  </picture>
 </p>
 
 ## Features
