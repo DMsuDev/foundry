@@ -7,7 +7,7 @@
 #include <iostream>
 
 enum class Smoke : unsigned { A = 1, B = 2 };
-FOUNDRY_DECLARE_FLAGS(Smoke)
+FOUNDRY_ENABLE_FLAGS(Smoke)
 
 int main()
 {

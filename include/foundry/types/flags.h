@@ -163,84 +163,12 @@ private:
 } // namespace foundry::types
 
 // ============================================================================
-// Free-function bitwise operators
-// ============================================================================
-//
-// Enable bitwise operations between opted-in enums and Flags<E>, producing
-// Flags<E> without requiring explicit construction.
-
-/// @cond INTERNAL
-
-template <typename E, typename = std::enable_if_t<::foundry::types::detail::enable_flags_v<E>>>
-[[nodiscard]] constexpr foundry::types::Flags<E> operator|(E lhs, E rhs) noexcept {
-    return foundry::types::Flags<E>(lhs) | foundry::types::Flags<E>(rhs);
-}
-
-template <typename E, typename = std::enable_if_t<::foundry::types::detail::enable_flags_v<E>>>
-[[nodiscard]] constexpr foundry::types::Flags<E> operator&(E lhs, E rhs) noexcept {
-    return foundry::types::Flags<E>(lhs) & foundry::types::Flags<E>(rhs);
-}
-
-template <typename E, typename = std::enable_if_t<::foundry::types::detail::enable_flags_v<E>>>
-[[nodiscard]] constexpr foundry::types::Flags<E> operator^(E lhs, E rhs) noexcept {
-    return foundry::types::Flags<E>(lhs) ^ foundry::types::Flags<E>(rhs);
-}
-
-template <typename E, typename = std::enable_if_t<::foundry::types::detail::enable_flags_v<E>>>
-[[nodiscard]] constexpr foundry::types::Flags<E> operator~(E value) noexcept {
-    return ~foundry::types::Flags<E>(value);
-}
-
-template <typename E, typename = std::enable_if_t<::foundry::types::detail::enable_flags_v<E>>>
-[[nodiscard]] constexpr foundry::types::Flags<E> operator|(E lhs, foundry::types::Flags<E> rhs) noexcept {
-    return foundry::types::Flags<E>(lhs) | rhs;
-}
-
-template <typename E, typename = std::enable_if_t<::foundry::types::detail::enable_flags_v<E>>>
-[[nodiscard]] constexpr foundry::types::Flags<E> operator&(E lhs, foundry::types::Flags<E> rhs) noexcept {
-    return foundry::types::Flags<E>(lhs) & rhs;
-}
-
-template <typename E, typename = std::enable_if_t<::foundry::types::detail::enable_flags_v<E>>>
-[[nodiscard]] constexpr foundry::types::Flags<E> operator^(E lhs, foundry::types::Flags<E> rhs) noexcept {
-    return foundry::types::Flags<E>(lhs) ^ rhs;
-}
-
-/// @endcond
-
-// ============================================================================
-// FOUNDRY_DECLARE_FLAGS
-// ============================================================================
-
-/**
- * @def FOUNDRY_DECLARE_FLAGS(E)
- * @brief Opts a scoped enum into the @ref foundry::types::Flags system.
- *
- * Must be placed at global namespace scope, with the fully qualified enum name.
- * Kept for compatibility; prefer @ref FOUNDRY_ENABLE_FLAGS, which also works for
- * enums inside a namespace that has other operators. Specializes
- * the internal @ref foundry::types::detail::enable_flags trait so that
- * `Flags<E>` compiles and all bitwise free functions are enabled via SFINAE.
- *
- * @param E Scoped enum type to enable.
- *
- * @see foundry::types::Flags
- * @see FOUNDRY_BIT
- * @see FOUNDRY_BIT64
- */
-#define FOUNDRY_DECLARE_FLAGS(E)                          \
-    namespace foundry::types::detail {                    \
-        template <>                                       \
-        struct enable_flags<E> : std::true_type {};       \
-    }
-
-// ============================================================================
 // FOUNDRY_ENABLE_FLAGS
 // ============================================================================
 
 /**
  * @def FOUNDRY_ENABLE_FLAGS(E)
- * @brief Enables @ref foundry::types::Flags for @p E. Recommended form.
+ * @brief Enables @ref foundry::types::Flags for @p E.
  *
  * Place it right after the enum, in the same namespace (global or not). It
  * declares the bitwise operators there, so they are found wherever the enum is

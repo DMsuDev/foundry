@@ -16,8 +16,7 @@ namespace foundry::types::detail {
 /**
  * @brief Opt-in trait that enables Flags<E> for a given enum type.
  *
- * Enabled by FOUNDRY_ENABLE_FLAGS(E), or by specializing through
- * FOUNDRY_DECLARE_FLAGS(E) at global scope.
+ * Enabled by FOUNDRY_ENABLE_FLAGS(E).
  * The default is std::false_type, which prevents accidental instantiation
  * of Flags<E> on arbitrary enums not designed as bitmasks.
  *

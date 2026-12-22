@@ -11,6 +11,10 @@
 #include <cstdint>
 #include <type_traits>
 
+#if defined(FOUNDRY_DECLARE_FLAGS)
+    #error "FOUNDRY_DECLARE_FLAGS was removed; use FOUNDRY_ENABLE_FLAGS"
+#endif
+
 // =============================================================================
 // Test enums
 // =============================================================================
@@ -21,7 +25,7 @@ enum class Perm : uint32_t {
     Write   = FOUNDRY_BIT(1),
     Execute = FOUNDRY_BIT(2),
 };
-FOUNDRY_DECLARE_FLAGS(Perm)
+FOUNDRY_ENABLE_FLAGS(Perm)
 
 enum class Wide : uint64_t {
     None  = 0,
@@ -29,7 +33,7 @@ enum class Wide : uint64_t {
     Beta  = FOUNDRY_BIT64(32),
     Gamma = FOUNDRY_BIT64(63),
 };
-FOUNDRY_DECLARE_FLAGS(Wide)
+FOUNDRY_ENABLE_FLAGS(Wide)
 
 using foundry::types::Flags;
 
@@ -474,7 +478,7 @@ TEST(FlagsNamespaceTest, NamespacedOperatorsNotAmbiguousFromGlobalScope)
 // =============================================================================
 
 enum class Small : std::uint8_t { A = 1, B = 2 };
-FOUNDRY_DECLARE_FLAGS(Small)
+FOUNDRY_ENABLE_FLAGS(Small)
 
 TEST(FlagsSmallTest, SmallUnderlyingType)
 {
