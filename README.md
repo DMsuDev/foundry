@@ -1,12 +1,17 @@
 <div align="center">
 
-# F O U N D R Y
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/foundry-banner-dark.svg">
+  <img src="docs/images/foundry-banner-light.svg" alt="Foundry: small, self-contained C++17 utilities" width="520">
+</picture>
 
-[![C++17](https://img.shields.io/badge/Language-C%2B%2B17-00599C?style=flat&logo=cplusplus&logoColor=white)](https://isocpp.org/)
-[![Coverage](https://codecov.io/gh/DMsuDev/foundry/graph/badge.svg)](https://codecov.io/gh/DMsuDev/foundry)
-[![Version](https://img.shields.io/github/v/release/DMsuDev/foundry?style=flat&label=Version&color=purple)](https://github.com/DMsuDev/foundry/releases/latest)
-[![License MIT](https://img.shields.io/github/license/DMsuDev/foundry?style=flat&label=License&logo=open-source-initiative&logoColor=white)](https://github.com/DMsuDev/foundry/blob/main/LICENSE)
-![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20WebAssembly-654FF0?style=flat&logo=webassembly&logoColor=white)
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-ea580c?style=flat&logo=cplusplus&logoColor=white&labelColor=1e293b)](https://isocpp.org/)
+[![Version](https://img.shields.io/github/v/release/DMsuDev/foundry?style=flat&label=Version&color=ea580c&labelColor=1e293b)](https://github.com/DMsuDev/foundry/releases/latest)
+[![Coverage](https://img.shields.io/codecov/c/github/DMsuDev/foundry?style=flat&label=Coverage&labelColor=1e293b)](https://codecov.io/gh/DMsuDev/foundry)
+[![License MIT](https://img.shields.io/github/license/DMsuDev/foundry?style=flat&label=License&color=ea580c&labelColor=1e293b)](LICENSE)
+![Platforms](https://img.shields.io/badge/Platforms-Linux%20%7C%20macOS%20%7C%20Windows%20%7C%20WebAssembly-475569?style=flat&labelColor=1e293b)
+
+[Features](#features) &nbsp;|&nbsp; [CMake integration](#cmake-integration) &nbsp;|&nbsp; [Other projects](#other-projects)
 
 </div>
 
