@@ -4,7 +4,47 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Conventional Commits](https://www.conventionalcommits.org/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.9.0] - 2026-12-22
+
+### 💥 Breaking Changes
+
+- Remove the deprecated foundry::bad_result_access alias ([ee4d689](https://github.com/DMsuDev/foundry/commit/ee4d689ca05335a0065d9069ea740e9932643ed8))
+
+  The alias made unqualified bad_result_access ambiguous when both foundry and foundry::types were opened with using-directives. Use foundry::types::bad_result_access.
+- Let the error_code path overloads throw bad_alloc ([8bd9c6b](https://github.com/DMsuDev/foundry/commit/8bd9c6bcd5585a585afa9121a705448f62cdedeb))
+
+  They were noexcept but allocate, so running out of memory called std::terminate. They now throw std::bad_alloc, like the std::filesystem error_code overloads. Calls keep compiling; only code that depends on noexcept is affected. Closes #13.
+- Remove FOUNDRY_DECLARE_FLAGS ([943ef84](https://github.com/DMsuDev/foundry/commit/943ef84ff29238b87eef1e0174842f7341c913fe))
+
+  FOUNDRY_ENABLE_FLAGS replaces it and works for enums in any namespace. With the old macro gone, the bitwise operator templates in the global namespace go too. Replace FOUNDRY_DECLARE_FLAGS(ns::E) at global scope with FOUNDRY_ENABLE_FLAGS(E) next to the enum.
+
+### 🔧 Maintenance
+
+- Build consumer projects in the configuration under test ([9b623d4](https://github.com/DMsuDev/foundry/commit/9b623d43e276db6f530ad9f58d4641b166c412ad))
+
+  With multi-config generators such as Visual Studio, --build-config received the empty CMAKE_BUILD_TYPE, so consumer tests always built Debug even under ctest -C Release.
+
+## [0.8.0] - 2026-12-21
+
+### 💥 Breaking Changes
+
+- Move bad_result_access into foundry::types ([efa1e66](https://github.com/DMsuDev/foundry/commit/efa1e66d79be14907ce61b18c8c6b7a91f2ab7e2))
+
+  It sat in foundry while Result is in foundry::types. foundry::bad_result_access remains as a deprecated alias, so existing code compiles with a deprecation warning and fails only if warnings are errors.
+
+### 🚀 Features
+
+- Add FOUNDRY_FLAGS_OPERATORS for namespaced enums ([203405c](https://github.com/DMsuDev/foundry/commit/203405c9b6ac738f3f6fb8ef8fdcd99b5603c512))
+
+  - Declare the operators in the enum's namespace so local operators cannot hide them
+  - Fix the FOUNDRY_DECLARE_FLAGS doc: it only works at global scope
+  - Show a namespaced enum in flags_example
+
+- Add compile-time version macros ([d105f2b](https://github.com/DMsuDev/foundry/commit/d105f2becee18ea2a124021c1a5d280d49a0200c))
+
+- Replace FOUNDRY_FLAGS_OPERATORS with FOUNDRY_ENABLE_FLAGS ([56843ec](https://github.com/DMsuDev/foundry/commit/56843ec6f6d8c269626f997958921c2865240dfa))
+
+  One macro next to the enum now enables Flags and declares its operators in the enum's namespace, so other operator overloads cannot hide them. FOUNDRY_DECLARE_FLAGS keeps working. The removed macro was never released.
 
 ### 🐛 Bug Fixes
 
@@ -14,13 +54,106 @@ The format is based on [Conventional Commits](https://www.conventionalcommits.or
 
 - Update permission enum values to use FOUNDRY_BIT macro ([f0c3f10](https://github.com/DMsuDev/foundry/commit/f0c3f10186bc1558d71d43bdfaeea8ed28a33422))
 
+- Enhance contrast and styling in foundry-workbench.svg ([6a363ec](https://github.com/DMsuDev/foundry/commit/6a363ec1409e8d3473d52efd3ca0c8f50fe29247))
+
+- Make result.h independent of include order ([21edd0f](https://github.com/DMsuDev/foundry/commit/21edd0fcc99e99458913078725986a11e0c7f24e))
+
+  - Move OkHolder and ErrHolder into foundry::types::detail; flags.h declared that namespace and hid foundry::detail
+  - Add an umbrella header test and one standalone TU per public header
+
+- Accept lvalue callables in ScopeGuard and RunAtExit ([4de59fe](https://github.com/DMsuDev/foundry/commit/4de59fe98676050cfe738951625585ac7ea8e2f3))
+
+  - Replace the F&& constructors with a constrained constructor template
+  - Add deduction guides so `ScopeGuard g(lambda)` still deduces F
+
+- Allow move-only error types in Result::value ([a45b322](https://github.com/DMsuDev/foundry/commit/a45b322fe71f91236313faf89dde11f34f2ea70c))
+
+  - Store the error in bad_result_access only when E is copy-constructible
+  - Move the error into the exception from the rvalue overload of value()
+
+- Leave the consumer's build type and PIC settings untouched ([53e37b4](https://github.com/DMsuDev/foundry/commit/53e37b49bc7aae51ef045cd76bb4512e2c663f7d))
+
+  As a subproject, Foundry forced Release and global PIC into the parent's cache. It now sets a default build type only when it is the top-level project, and a new consumer test covers this.
+
+- Require same minor version while Foundry is 0.x ([72264fd](https://github.com/DMsuDev/foundry/commit/72264fde2a04713d0872af3007dc1ac3fcdb98b3))
+
+  The installed package used SameMajorVersion, so find_package(Foundry 0.6) accepted 0.7 even though 0.x minor releases may break the API. It now uses SameMinorVersion until 1.0, and a new test checks which requests are accepted.
+
+- Allow several scope guards on one line ([a8f95c4](https://github.com/DMsuDev/foundry/commit/a8f95c457fcf84eac6b1cc5ad2262a7816ab901a))
+
+  Guard names were built from __LINE__, so two FOUNDRY_SCOPE_EXIT on the same line did not compile. They now use __COUNTER__ where available. Macros backed by static locals keep __LINE__, so their names stay the same across translation units.
+
+- Avoid conversion warnings for small Flags enums ([ee896f0](https://github.com/DMsuDev/foundry/commit/ee896f0fd9822960c05122d710484dda8af8d194))
+
+  Bitwise operations on 8 and 16-bit enums were promoted to int and Clang warned when narrowing the result back. Each result is now cast to the underlying type.
+
+- Fix coverage cache name and skip link options on static libs ([d1f553e](https://github.com/DMsuDev/foundry/commit/d1f553e55136f26f7a7193653e9c7ac7a9acfc73))
+
+  The coverage cache variable was misspelled. foundry_strip_dead_code also set linker options on the static library, where they have no effect.
+
+- Unbreak the Ubuntu build and clang-tidy jobs ([2902afe](https://github.com/DMsuDev/foundry/commit/2902afe79380bb4540c39d144365e653f9086ad8))
+
+  GCC 13 rejected a useless cast of getpid() with warnings as errors, and clang-tidy 18 reported optional accesses guarded by ASSERT_TRUE, which it does not see through.
+
 ### 🚜 Refactor
 
 - Rearrange project section and conditionally set global properties ([3128172](https://github.com/DMsuDev/foundry/commit/31281724032834789af5d4c3665b128cea65056e))
 
+### 🛠️ Build System
+
+- Speed up hooks and fix line-ending handling ([e1335c2](https://github.com/DMsuDev/foundry/commit/e1335c2c953151a9a926234ab3d1c1894f8a7d22))
+
+- Make yamlfmt write LF line endings ([2aeada8](https://github.com/DMsuDev/foundry/commit/2aeada8077816994697faa42b3c83e40cb78581a))
+
+  - yamlfmt wrote CRLF on Windows and made mixed-line-ending fail the next commit
+
 ### 🔧 Maintenance
 
 - Allow inline HTML elements in markdownlint config ([911a962](https://github.com/DMsuDev/foundry/commit/911a96247e23cbb8994f2729dea47e5f239ba5e6))
+
+- Ignore local AI agent files ([eb9f7fc](https://github.com/DMsuDev/foundry/commit/eb9f7fcf9bdc314856437fe3cc36b37d18b7d731))
+
+- Drop redundant docs/plans and specs rules ([bc4f167](https://github.com/DMsuDev/foundry/commit/bc4f16778573fc528d6dec9b3320766cf8652689))
+
+- Exercise the umbrella header ([57963b0](https://github.com/DMsuDev/foundry/commit/57963b039f7360a14350cad19772eb9265c37b09))
+
+  - Include foundry/foundry.h instead of scope_guard.h
+  - Fail if Result, Flags or the version do not behave as expected
+
+- Add address and undefined behavior sanitizer job ([d627122](https://github.com/DMsuDev/foundry/commit/d627122356440a254b22951c6a69420f039fd09c))
+
+  - Build and test with Clang using -fsanitize=address,undefined on Linux
+  - Fail the run on the first UBSan report
+
+- Run clang-tidy on sources, tests and examples ([35af731](https://github.com/DMsuDev/foundry/commit/35af731eb79bc84ced775f895f78641e9543673e))
+
+  - Add .clang-tidy with a small check set and warnings as errors
+  - Fix or justify the reported findings
+  - Drop the .clang-format entries from .gitattributes, the file does not exist
+
+- Test C++20 and Windows shared builds with warnings as errors ([2ec111e](https://github.com/DMsuDev/foundry/commit/2ec111e89bd55f2296747ff1dce0e5700d180832))
+
+  - Add C++20 (Ubuntu) and shared library (Windows) jobs
+  - Enable FOUNDRY_WARNINGS_AS_ERRORS in the build matrix
+  - Rename Config constructor parameters to silence -Wshadow
+
+- Run analysis on src and pin the action ([b5c828e](https://github.com/DMsuDev/foundry/commit/b5c828ed5c109241047353d204b6694520b1891e))
+
+  - Add the missing analyze step, so results are uploaded
+  - Include src/ in the triggers and analyzed paths
+  - Pin codeql-action to the v4.39.7 commit
+
+- Throw a std::exception in the RunOnce retry test ([d81b239](https://github.com/DMsuDev/foundry/commit/d81b2392cdec6135df05aac4ead38300efc81ddf))
+
+  clang-tidy rejects throwing an int, which would fail the CI job.
+
+- Drop a duplicate bad_result_access test ([00cf87e](https://github.com/DMsuDev/foundry/commit/00cf87e6124722720aedfbe41cb29d58da564b1e))
+
+  ValueOnErrThrowsWithCarriedError already checks that the exception carries the error.
+
+- Remove the publish workflow ([c5aad03](https://github.com/DMsuDev/foundry/commit/c5aad03907fe6455b2625257bf437292e89efb28))
+
+  It packaged an archive with only include/, so anything using foundry::platform could not link, and the README documents FetchContent and add_subdirectory instead. Without the archive it would only check the tag format after the release was already published.
 
 ## [0.7.2] - 2026-12-06
 
