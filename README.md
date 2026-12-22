@@ -76,35 +76,35 @@ emcmake cmake -S . -B build-emscripten -DBUILD_SHARED_LIBS=OFF
 cmake --build build-emscripten
 ```
 
-## Related Projects
+## Other Projects
 
-Explore other independent C++ libraries and tools built with the same focus on clean architecture and cross-platform reliability:
+More C++ from the same workshop:
 
 <table>
   <tr>
-    <td width="38%" align="center" valign="middle">
+    <td width="45%" align="center" valign="middle">
       <a href="https://github.com/DMsuDev/vigil">
-        <img src="https://raw.githubusercontent.com/DMsuDev/vigil/main/docs/images/vigil-terminal.svg" alt="Vigil Diagnostics & Logging Demo" width="100%"/>
+        <img src="https://repository-images.githubusercontent.com/1308181994/160f5256-0099-4bdc-94cd-b0ebb888c22a" alt="Vigil social preview" width="100%">
       </a>
     </td>
-    <td width="62%" valign="middle">
-      <b>Vigil</b><br/>
-      <em>Structured Logging, Assertions &amp; Crash Diagnostics for C++17</em><br/><br/>
-      Built on top of <code>spdlog</code>, Vigil brings production-grade observability to C++ applications with asynchronous logging, lifecycle hooks, rate-limiting policies, scoped execution timers, and automatic stack-trace capture on fatal signals.<br/><br/>
+    <td width="55%" valign="middle">
+      <b>Vigil</b><br>
+      <em>Keep watch over your C++</em><br><br>
+      A crash rarely explains itself. Vigil keeps a record of what your program was doing: structured logs, assertions and scoped timers while it runs, and a report with a stack trace if a fatal signal stops it. Written in C++17 on top of <code>spdlog</code>.<br><br>
       <a href="https://github.com/DMsuDev/vigil"><strong>View repository</strong></a>
     </td>
   </tr>
   <tr>
-    <td width="38%" align="center" valign="middle">
-      <a href="https://github.com/DMsuDev/Sortly">
-        <img src="https://raw.githubusercontent.com/DMsuDev/Sortly/main/docs/images/preview.png" alt="Sortly Algorithm Visualizer Preview" width="100%"/>
+    <td width="45%" align="center" valign="middle">
+      <a href="https://github.com/DMsuDev/sortrace">
+        <img src="https://repository-images.githubusercontent.com/1447721397/399ca096-325d-40b9-9196-12b8d096573a" alt="Sortrace social preview" width="100%">
       </a>
     </td>
-    <td width="62%" valign="middle">
-      <b>Sortly</b><br/>
-      <em>Precomputed Step-by-Step Sorting Visualizer in C++23</em><br/><br/>
-      Powered by GLFW, OpenGL, and Dear ImGui, Sortly decouples algorithm execution from rendering-recording every comparison, swap, and overwrite ahead of time to enable bidirectional playback and real-time side-by-side benchmarking.<br/><br/>
-      <a href="https://github.com/DMsuDev/Sortly"><strong>View repository</strong></a>
+    <td width="55%" valign="middle">
+      <b>Sortrace</b><br>
+      <em>A rewind button for sorting algorithms</em><br><br>
+      Sortrace runs an algorithm once and captures every comparison, swap, write and mark along the way. From there the run is yours to replay: step forwards, go back to the swap you missed, and draw it as bars, a heatmap or anything you come up with. Header-only, written in C++23.<br><br>
+      <a href="https://github.com/DMsuDev/sortrace"><strong>View repository</strong></a> &nbsp;|&nbsp; <a href="https://dmsudev.github.io/sortrace/"><strong>Live demo</strong></a>
     </td>
   </tr>
 </table>
