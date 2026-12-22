@@ -102,11 +102,6 @@ public:
 
 } // namespace types
 
-/// @brief Former name of @ref foundry::types::bad_result_access.
-template <typename E>
-using bad_result_access [[deprecated("use foundry::types::bad_result_access")]] =
-    types::bad_result_access<E>;
-
 // ============================================================================
 // detail
 // ============================================================================
