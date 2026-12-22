@@ -10,9 +10,9 @@
 
 </div>
 
-**Foundry** is a cross-platform C++ utility library that collects small, self-contained tools commonly needed across projects, so they don't have to be rewritten each time. It focuses on a handful of dependency-light building blocks with clear, minimal APIs.
+Foundry is a collection of small C++17 utilities for Linux, macOS, Windows and WebAssembly (Emscripten). Each one can be used on its own. Most are header-only; the rest need the compiled library.
 
-Built with **C++17** as its baseline standard, Foundry targets **Linux, macOS, Windows, and WebAssembly (Emscripten)**, and each utility can be adopted on its own without pulling in the rest of the library.
+The library depends only on the C++ standard library and the platform's own APIs. It builds with CMake as a static or shared library, and the repository includes unit tests and short examples.
 
 <p align="center">
   <picture>
@@ -23,13 +23,24 @@ Built with **C++17** as its baseline standard, Foundry targets **Linux, macOS, W
 
 ## Features
 
-- **Scope Guard** - Cleanup code guaranteed to run on scope exit, early return, or exception. [`scope_guard_example.cpp`](examples/memory/scope_guard_example.cpp)
-- **Run Once / Run At Exit** - One-shot execution per call site and lambda-based `atexit` registration with LIFO ordering. [`run_once_example.cpp`](examples/memory/run_once_example.cpp)
-- **Flags** - Type-safe bitmask container for `enum class` values with compile-time mixing prevention. Enable it with `FOUNDRY_ENABLE_FLAGS(E)` next to the enum. [`flags_example.cpp`](examples/types/flags_example.cpp)
-- **Result** - Exceptionless, type-safe `Result<T, E>` monad for flexible error handling and chaining. [`result_example.cpp`](examples/types/result_example.cpp)
-- **Semantic Version** - Lightweight parser and representation for Semantic Versioning. [`semver_example.cpp`](examples/types/semver_example.cpp)
-- **Platform Paths** - Runtime resolution of working directory, executable path, and temp directory as `std::filesystem::path`. [`paths_example.cpp`](examples/platform/paths_example.cpp)
-- **Version** - Foundry's own version as `foundry::version::current`, plus the `FOUNDRY_VERSION_MAJOR`, `FOUNDRY_VERSION_MINOR`, `FOUNDRY_VERSION_PATCH` and `FOUNDRY_VERSION_STRING` macros for preprocessor checks. Include `foundry/version.h`.
+### Memory
+
+- **Scope Guard**: runs cleanup code on scope exit, early return or exception. [Example](examples/memory/scope_guard_example.cpp)
+- **Run Once / Run At Exit**: runs code once per call site, or registers lambdas with `atexit` in LIFO order. [Example](examples/memory/run_once_example.cpp)
+
+### Types
+
+- **Flags**: a bitmask container for `enum class` values that rejects mixed enums at compile time. Enable it with `FOUNDRY_ENABLE_FLAGS(E)` next to the enum. [Example](examples/types/flags_example.cpp)
+- **Result**: `Result<T, E>` returns a value or an error without exceptions, with chaining. [Example](examples/types/result_example.cpp)
+- **Semantic Version**: parses and compares Semantic Versioning strings. [Example](examples/types/semver_example.cpp)
+
+### Platform
+
+- **Platform Paths**: finds the working directory, executable path and temp directory as `std::filesystem::path`. [Example](examples/platform/paths_example.cpp)
+
+### Version
+
+`foundry/version.h` provides Foundry's own version as `foundry::version::current`, plus the `FOUNDRY_VERSION_MAJOR`, `FOUNDRY_VERSION_MINOR`, `FOUNDRY_VERSION_PATCH` and `FOUNDRY_VERSION_STRING` macros for preprocessor checks.
 
 ## CMake Integration
 
@@ -100,5 +111,4 @@ Explore other independent C++ libraries and tools built with the same focus on c
 
 ## License
 
-**Foundry** is licensed under the **MIT License**.<br>
-See [`LICENSE`](LICENSE) for more information.
+Foundry is released under the MIT License. See [`LICENSE`](LICENSE).
